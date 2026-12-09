@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -171,13 +172,28 @@ func TestLocaleFilesAreFlatAndHaveMatchingKeys(t *testing.T) {
 		}
 		return messages
 	}
-	en, pl := read("en"), read("pl")
-	if len(en) != len(pl) {
-		t.Fatalf("catalogue lengths differ: English %d, Polish %d", len(en), len(pl))
-	}
-	for key := range en {
-		if pl[key] == "" {
-			t.Errorf("Polish catalogue is missing %q", key)
-		}
+	base := read("en")
+	placeholder := regexp.MustCompile(`\{[a-zA-Z0-9_]+\}`)
+	for _, locale := range []string{"pl", "cs", "de"} {
+		t.Run(locale, func(t *testing.T) {
+			messages := read(locale)
+			if len(base) != len(messages) {
+				t.Errorf("catalogue has %d keys, expected %d", len(messages), len(base))
+			}
+			for key, source := range base {
+				translated := messages[key]
+				if strings.TrimSpace(translated) == "" {
+					t.Errorf("missing translation for %q", key)
+					continue
+				}
+				want := placeholder.FindAllString(source, -1)
+				got := placeholder.FindAllString(translated, -1)
+				slices.Sort(want)
+				slices.Sort(got)
+				if !slices.Equal(want, got) {
+					t.Errorf("%q placeholders = %v, want %v", key, got, want)
+				}
+			}
+		})
 	}
 }

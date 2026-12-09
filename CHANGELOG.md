@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Add Czech and German translations.
+
 ## 0.1.1
 
 - Show the JI-Collections name in Connect and in the Marketplace listing.
