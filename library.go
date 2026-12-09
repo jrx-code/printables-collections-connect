@@ -25,6 +25,8 @@ const (
 	maxLibrarySize = 1 << 20
 )
 
+var collectionPath = regexp.MustCompile(`^/@([A-Za-z0-9._-]{1,120})/collections/([1-9][0-9]{0,15})/?$`)
+
 var modelPath = regexp.MustCompile(`^/model/([1-9][0-9]{0,15})(?:-([A-Za-z0-9-]+))?(?:/(?:files|comments|makes|remixes|collections|reviews))?/?$`)
 
 type model struct {
@@ -36,6 +38,7 @@ type model struct {
 type collection struct {
 	Name   string   `json:"name"`
 	Models []string `json:"models"`
+	Source string   `json:"source,omitempty"`
 }
 
 type library struct {
@@ -47,6 +50,7 @@ type importDraft struct {
 	Name    string `json:"name"`
 	Links   string `json:"links"`
 	Replace bool   `json:"replace"`
+	Source  string `json:"source,omitempty"`
 }
 
 func emptyLibrary() library {
@@ -75,6 +79,20 @@ func parseModel(value string) (model, bool) {
 	return item, true
 }
 
+// collectionSource returns a canonical Printables URL and its global collection ID.
+func collectionSource(value string) (string, string) {
+	u, err := url.Parse(strings.TrimSpace(value))
+	if err != nil || u.Scheme != "https" || u.User != nil ||
+		(!strings.EqualFold(u.Host, "www.printables.com") && !strings.EqualFold(u.Host, "printables.com")) {
+		return "", ""
+	}
+	match := collectionPath.FindStringSubmatch(u.Path)
+	if match == nil || strings.Contains(strings.ToLower(u.RawPath), "%2f") {
+		return "", ""
+	}
+	return "https://www.printables.com/@" + match[1] + "/collections/" + match[2], match[2]
+}
+
 func parseImport(draft importDraft) ([]model, *refusal) {
 	if draft.Name == "" || len(draft.Name) > 100 || strings.ContainsFunc(draft.Name, unicode.IsControl) {
 		return nil, problem(400, "invalid_name")
@@ -96,25 +114,41 @@ func parseImport(draft importDraft) ([]model, *refusal) {
 		}
 		models = append(models, item)
 	}
-	if len(models) == 0 && !draft.Replace {
+	if len(models) == 0 && !draft.Replace && draft.Source == "" {
 		return nil, problem(400, "no_links")
 	}
 	return models, nil
 }
 
 func (l *library) importModels(draft importDraft, models []model) *refusal {
-	at := slices.IndexFunc(l.Collections, func(c collection) bool { return strings.EqualFold(c.Name, draft.Name) })
+	at := -1
+	if draft.Source != "" {
+		_, id := collectionSource(draft.Source)
+		at = slices.IndexFunc(l.Collections, func(c collection) bool {
+			_, held := collectionSource(c.Source)
+			return id == held
+		})
+	}
+	if at < 0 {
+		at = slices.IndexFunc(l.Collections, func(c collection) bool { return strings.EqualFold(c.Name, draft.Name) })
+		if at >= 0 && draft.Source != "" && l.Collections[at].Source != "" {
+			return problem(409, "collection_name_taken")
+		}
+	}
 	if at < 0 {
 		if len(l.Collections) >= maxCollections {
 			return problem(409, "library_limit")
 		}
-		if len(models) == 0 {
+		if len(models) == 0 && draft.Source == "" {
 			return problem(400, "no_links")
 		}
 		at = len(l.Collections)
 		l.Collections = append(l.Collections, collection{Name: draft.Name, Models: []string{}})
 	}
 	c := &l.Collections[at]
+	if draft.Source != "" {
+		c.Source = draft.Source
+	}
 	if draft.Replace {
 		c.Models = []string{}
 	}

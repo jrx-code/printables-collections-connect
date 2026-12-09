@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.1.2"
+    "version": "0.2.0"
   },
   "paths": {
     "/library": {
@@ -271,6 +271,26 @@
           }
         ]
       }
+    },
+    "/browser-helper": {
+      "get": {
+        "operationId": "download-browser-helper",
+        "summary": "Download the Printables browser helper",
+        "description": "Returns a ZIP with the separate Chrome or Chromium browser helper.",
+        "responses": {
+          "200": {
+            "description": "Browser helper archive",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -310,6 +330,11 @@
             "items": {
               "type": "string"
             }
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "The source collection URL on Printables when imported from the browser."
           }
         }
       },
@@ -351,6 +376,11 @@
           },
           "replace": {
             "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional Printables collection URL that identifies this collection on later imports."
           }
         }
       },

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Load a public collection or list public collections from a Printables profile URL.
+- List collections from the Printables account signed in to the browser.
+- Keep a source link and reuse the same local collection on later imports.
+
 ## 0.1.2
 
 - Add Czech and German translations.

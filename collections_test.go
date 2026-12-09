@@ -154,7 +154,7 @@ func TestPublishedOpenAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(fragment.Paths(), []string{"/imports", "/library", "/models/{id}/part", "/parts-links"}) {
+	if !slices.Equal(fragment.Paths(), []string{"/browser-helper", "/imports", "/library", "/models/{id}/part", "/parts-links"}) {
 		t.Fatalf("unexpected API paths: %v", fragment.Paths())
 	}
 }
@@ -195,5 +195,34 @@ func TestLocaleFilesAreFlatAndHaveMatchingKeys(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCollectionSourceLinksAnExistingCollection(t *testing.T) {
+	lib := emptyLibrary()
+	item, _ := parseModel("https://printables.com/model/42")
+	if issue := lib.importModels(importDraft{Name: "Workshop"}, []model{item}); issue != nil {
+		t.Fatal(issue)
+	}
+	source, id := collectionSource("https://printables.com/@profile/collections/13/?utm_source=share")
+	if source != "https://www.printables.com/@profile/collections/13" || id != "13" {
+		t.Fatalf("unexpected collection source %q (%q)", source, id)
+	}
+	if issue := lib.importModels(importDraft{Name: "Workshop", Source: source}, []model{item}); issue != nil {
+		t.Fatal(issue)
+	}
+	if issue := lib.importModels(importDraft{Name: "Renamed", Source: "https://www.printables.com/@new-profile/collections/13", Replace: true}, nil); issue != nil {
+		t.Fatal(issue)
+	}
+	if len(lib.Collections) != 1 || lib.Collections[0].Name != "Workshop" || len(lib.Models) != 0 {
+		t.Fatalf("source update created a duplicate or left models: %+v", lib)
+	}
+	if issue := lib.importModels(importDraft{Name: "Workshop", Source: "https://www.printables.com/@profile/collections/14"}, nil); issue == nil || issue.Code != "collection_name_taken" {
+		t.Fatalf("different source was merged: %+v", issue)
+	}
+	for _, invalid := range []string{"https://printables.com.evil.example/@profile/collections/13", "https://printables.com/@profile/collections", "https://printables.com/@profile%2fcollections%2f13"} {
+		if url, _ := collectionSource(invalid); url != "" {
+			t.Errorf("accepted %q", invalid)
+		}
 	}
 }

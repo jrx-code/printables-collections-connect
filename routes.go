@@ -29,6 +29,7 @@ func problem(status int, code string) *refusal { return &refusal{Status: status,
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /library", asPrincipal(s.getLibrary))
+	mux.HandleFunc("GET /browser-helper", asPrincipal(downloadBrowserHelper))
 	mux.HandleFunc("POST /imports", asPrincipal(s.importLinks))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
 	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
@@ -73,6 +74,14 @@ func (s *server) importLinks(w http.ResponseWriter, r *http.Request, principal s
 		return
 	}
 	draft.Name = strings.TrimSpace(draft.Name)
+	if draft.Source != "" {
+		normalized, _ := collectionSource(draft.Source)
+		if normalized == "" {
+			refuse(w, problem(400, "invalid_source"))
+			return
+		}
+		draft.Source = normalized
+	}
 	models, issue := parseImport(draft)
 	if issue != nil {
 		refuse(w, issue)

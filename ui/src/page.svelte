@@ -3,6 +3,7 @@
   import { collectionApi, message, partsHref } from './api';
   import type { Library, PartsLinks } from './api';
   import { currentHost } from './host';
+  import PrintablesImport from './printables-import.svelte';
 
   const host = currentHost();
   const t = host.t;
@@ -16,6 +17,7 @@
   let query = $state('');
   let name = $state('');
   let links = $state('');
+  let source = $state('');
   let replace = $state(false);
   let showImport = $state(false);
   let loading = $state(true);
@@ -66,9 +68,19 @@
   const openImport = (collection = '') => {
     name = collection;
     links = '';
+    source = library.collections.find((item) => item.name === collection)?.source ?? '';
     replace = false;
     formError = '';
     showImport = true;
+  };
+
+  const loadSource = (collection: { name: string; url: string; models: string[] }) => {
+    source = collection.url;
+    const sourceID = source.split('/').at(-1);
+    name = library.collections.find((item) => item.source?.split('/').at(-1) === sourceID)?.name
+      ?? new TextDecoder().decode(new TextEncoder().encode(collection.name).slice(0, 100)).replace(/\uFFFD$/u, '').trim();
+    links = collection.models.join('\n');
+    formError = '';
   };
 
   const submit = async (event: SubmitEvent) => {
@@ -77,10 +89,13 @@
     working = true;
     formError = '';
     try {
-      const next = await api.import(name, links, replace);
+      const next = await api.import(name, links, replace, source);
       library = next;
       const wanted = name.trim().toLowerCase();
-      select(next.collections.find((collection) => collection.name.toLowerCase() === wanted)?.name ?? next.collections.at(-1)?.name ?? '');
+      const sourceID = source.split('/').at(-1);
+      const existing = next.collections.find((collection) =>
+        sourceID && collection.source?.split('/').at(-1) === sourceID);
+      select(existing?.name ?? next.collections.find((collection) => collection.name.toLowerCase() === wanted)?.name ?? next.collections.at(-1)?.name ?? '');
       showImport = false;
       await getLinks();
     } catch (error) {
@@ -138,6 +153,7 @@
             <button type="button" class="quiet" disabled={working} onclick={() => (showImport = false)}>{t('cancel')}</button>
           {/if}
         </div>
+        <PrintablesImport {source} onCollection={loadSource} />
         <label for="collection-name">{t('collection_name')}</label>
         <input id="collection-name" bind:value={name} maxlength="100" required disabled={working} />
         <label for="model-links">{t('model_links')}</label>
@@ -152,7 +168,7 @@
         {/if}
         {#if formError}<div class="notice" role="alert">{formError}</div>{/if}
         <button type="submit" class="primary" disabled={working || !!saving}>
-          {working ? t('importing') : t('import_links')}
+          {working ? t('importing') : source ? t('printables.save') : t('import_links')}
         </button>
       </form>
     {/if}
@@ -178,6 +194,9 @@
               <h2>{active.name}</h2>
               <button type="button" class="quiet" disabled={working} onclick={() => openImport(active.name)}>{t('update_collection')}</button>
             </header>
+            {#if active.source}
+              <a class="model-title meta" href={active.source} target="_blank" rel="noopener noreferrer">{t('printables.open_source')}</a>
+            {/if}
             {#if active.models.length}
               <input type="search" aria-label={t('search_models')} placeholder={t('search_models')} bind:value={query} />
             {/if}

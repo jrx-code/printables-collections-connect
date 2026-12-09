@@ -10,6 +10,7 @@ export interface Model {
 export interface Collection {
   name: string;
   models: string[];
+  source?: string;
 }
 
 export interface Library {
@@ -36,8 +37,8 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
   return {
     library: () => call<Library>('get-library', 'GET', '/library'),
     links: () => call<PartsLinks>('get-parts-links', 'GET', '/parts-links'),
-    import: (name: string, links: string, replace: boolean) =>
-      call<Library>('import-links', 'POST', '/imports', { body: { name, links, replace } }),
+    import: (name: string, links: string, replace: boolean, source: string) =>
+      call<Library>('import-links', 'POST', '/imports', { body: { name, links, replace, ...(source ? { source } : {}) } }),
     save: (id: string) => call<{part: PartLink; created: boolean}>('save-part', 'POST', '/models/{id}/part', { path: { id } }),
   };
 };
@@ -51,7 +52,7 @@ export const partsHref = ({ id, folder }: PartLink) => {
 const codes = new Set([
   'INVALID_NAME', 'INVALID_LINK', 'TOO_MANY_LINKS', 'NO_LINKS', 'LIBRARY_LIMIT',
   'IMPORT_TOO_LARGE', 'PARTS_UNAVAILABLE', 'PARTS_FORBIDDEN', 'PARTS_FAILED',
-  'DUPLICATE_PARTS', 'MODEL_MISSING',
+  'DUPLICATE_PARTS', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
 ]);
 
 export const message = (host: ModuleHost, error: unknown) => {
