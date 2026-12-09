@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "paths": { "@prusa/connect": ["./node_modules/@prusa/connect/dist/index.d.ts"] },
+    "types": ["svelte", "vite/client", "node"]
+  },
+  "include": ["src", "*.config.ts"]
+}

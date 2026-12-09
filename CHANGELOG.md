@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0
+
+- Import Printables model links into personal collections, with merge and replace modes.
+- Recognise the same model across collections by its Printables model ID.
+- Save a source link in Parts or open the associated Parts entry.
+- Provide English and Polish translations.

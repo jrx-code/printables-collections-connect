@@ -1,0 +1,157 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"net/http"
+	"strings"
+
+	"github.com/prusa3d/prusa-connect/sdk/routesapi"
+)
+
+const maxImportBody = 128 << 10
+
+type server struct {
+	store *libraryStore
+	parts partsClient
+}
+
+type refusal struct {
+	Status int    `json:"status"`
+	Code   string `json:"code"`
+	Line   int    `json:"line,omitempty"`
+}
+
+func problem(status int, code string) *refusal { return &refusal{Status: status, Code: code} }
+
+func (s *server) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /library", asPrincipal(s.getLibrary))
+	mux.HandleFunc("POST /imports", asPrincipal(s.importLinks))
+	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
+	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
+	return mux
+}
+
+func asPrincipal(next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		principal := routesapi.PrincipalOf(r)
+		if strings.TrimSpace(principal) == "" {
+			refuse(w, problem(403, "no_principal"))
+			return
+		}
+		next(w, r, principal)
+	}
+}
+
+func (s *server) getLibrary(w http.ResponseWriter, _ *http.Request, principal string) {
+	lib, err := s.store.read(principal)
+	if err != nil {
+		failStore(w, err)
+		return
+	}
+	answer(w, http.StatusOK, lib)
+}
+
+func (s *server) importLinks(w http.ResponseWriter, r *http.Request, principal string) {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxImportBody))
+	decoder.DisallowUnknownFields()
+	var draft importDraft
+	if err := decoder.Decode(&draft); err != nil {
+		var sizeError *http.MaxBytesError
+		if errors.As(err, &sizeError) {
+			refuse(w, problem(413, "import_too_large"))
+			return
+		}
+		refuse(w, problem(400, "bad_request"))
+		return
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		refuse(w, problem(400, "bad_request"))
+		return
+	}
+	draft.Name = strings.TrimSpace(draft.Name)
+	models, issue := parseImport(draft)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	lib, issue, err := s.store.update(principal, draft, models)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	if err != nil {
+		failStore(w, err)
+		return
+	}
+	answer(w, http.StatusOK, lib)
+}
+
+func (s *server) getPartsLinks(w http.ResponseWriter, r *http.Request, principal string) {
+	lib, err := s.store.read(principal)
+	if err != nil {
+		failStore(w, err)
+		return
+	}
+	links, issue := s.parts.links(r.Context(), principal, lib.Models)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	answer(w, http.StatusOK, links)
+}
+
+func (s *server) savePart(w http.ResponseWriter, r *http.Request, principal string) {
+	lib, err := s.store.read(principal)
+	if err != nil {
+		failStore(w, err)
+		return
+	}
+	item, found := lib.Models[r.PathValue("id")]
+	if !found {
+		refuse(w, problem(404, "model_missing"))
+		return
+	}
+	result, issue := s.parts.save(r.Context(), principal, item)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	answer(w, http.StatusOK, result)
+}
+
+func failStore(w http.ResponseWriter, err error) {
+	log.Printf("collections data: %T", err)
+	refuse(w, problem(500, "internal"))
+}
+
+func refuse(w http.ResponseWriter, issue *refusal) {
+	document := struct {
+		Type   string         `json:"type"`
+		Title  string         `json:"title"`
+		Status int            `json:"status"`
+		Code   string         `json:"code"`
+		Params map[string]int `json:"params,omitempty"`
+	}{Type: "about:blank", Title: http.StatusText(issue.Status), Status: issue.Status,
+		Code: "printables-collections/" + strings.ToUpper(issue.Code)}
+	if issue.Line > 0 {
+		document.Params = map[string]int{"line": issue.Line}
+	}
+	writeJSON(w, "application/problem+json", issue.Status, document)
+}
+
+func answer(w http.ResponseWriter, status int, value any) {
+	writeJSON(w, "application/json", status, value)
+}
+
+func writeJSON(w http.ResponseWriter, contentType string, status int, value any) {
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		log.Printf("response could not be written: %T", err)
+	}
+}

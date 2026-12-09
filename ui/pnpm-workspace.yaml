@@ -1,0 +1,8 @@
+packages: ['.']
+savePrefix: ''
+minimumReleaseAge: 4320
+enableGlobalVirtualStore: false
+autoInstallPeers: false
+overrides:
+  '@prusa/connect': 'link:../.core/packages/typescript'
+  '@prusa/connect-ui': 'link:../.core/packages/svelte'

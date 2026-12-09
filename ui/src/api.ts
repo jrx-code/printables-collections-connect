@@ -1,0 +1,67 @@
+import { ApiError, type Method, type OperationRequest, type Transport } from '@prusa/connect';
+import type { ModuleHost } from '@prusa/connect-ui/slots';
+
+export interface Model {
+  id: string;
+  url: string;
+  title: string;
+}
+
+export interface Collection {
+  name: string;
+  models: string[];
+}
+
+export interface Library {
+  collections: Collection[];
+  models: Record<string, Model>;
+}
+
+export interface PartLink {
+  id: number;
+  folder: number;
+}
+
+export type PartsLinks = Record<string, PartLink>;
+
+export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
+  const root = `/api/v1/modules/${encodeURIComponent(host.namespace)}`;
+  const transport: Transport = host.client.transport;
+  const call = <T>(id: string, method: Method, path: string, request: OperationRequest = {}): Promise<T> =>
+    transport.call<T>({
+      id, method, path: `${root}${path}`, response: 'json', anonymous: false,
+      ...(request.body ? { body: 'application/json' } : {}),
+    }, request, signal);
+
+  return {
+    library: () => call<Library>('get-library', 'GET', '/library'),
+    links: () => call<PartsLinks>('get-parts-links', 'GET', '/parts-links'),
+    import: (name: string, links: string, replace: boolean) =>
+      call<Library>('import-links', 'POST', '/imports', { body: { name, links, replace } }),
+    save: (id: string) => call<{part: PartLink; created: boolean}>('save-part', 'POST', '/models/{id}/part', { path: { id } }),
+  };
+};
+
+export const partsHref = ({ id, folder }: PartLink) => {
+  const search = new URLSearchParams({ part: String(id) });
+  if (folder > 0) search.set('folder', String(folder));
+  return `/m/com.github.aux.prusa3d.parts/parts?${search}`;
+};
+
+const codes = new Set([
+  'INVALID_NAME', 'INVALID_LINK', 'TOO_MANY_LINKS', 'NO_LINKS', 'LIBRARY_LIMIT',
+  'IMPORT_TOO_LARGE', 'PARTS_UNAVAILABLE', 'PARTS_FORBIDDEN', 'PARTS_FAILED',
+  'DUPLICATE_PARTS', 'MODEL_MISSING',
+]);
+
+export const message = (host: ModuleHost, error: unknown) => {
+  if (error instanceof ApiError) {
+    const code = error.code?.match(/^printables-collections\/([A-Z_]+)$/u)?.[1];
+    if (code && codes.has(code)) {
+      const line = error.params.line;
+      return host.t(`error.${code.toLowerCase()}`, typeof line === 'number' ? { line } : undefined);
+    }
+    if (error.status === 401 || error.status === 403) return host.t('error.permission');
+  }
+  return host.t('error.general');
+};

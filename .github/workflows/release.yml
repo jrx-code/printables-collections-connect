@@ -1,0 +1,32 @@
+name: Publish to Prusa Plugin Marketplace
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  candidate:
+    if: github.event_name == 'workflow_dispatch'
+    uses: prusa3d/prusa-connect-marketplace-publish/.github/workflows/publish.yml@56dae34cf597f36239b0fefea87d07de0c91d236 # v1.0.2
+    with:
+      core-ref: v0.1.0-beta.3
+      bundle-command: make ui-build
+      dry-run: true
+      check-version: false
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+
+  publish:
+    if: github.event_name == 'release'
+    uses: prusa3d/prusa-connect-marketplace-publish/.github/workflows/publish.yml@56dae34cf597f36239b0fefea87d07de0c91d236 # v1.0.2
+    with:
+      core-ref: v0.1.0-beta.3
+      bundle-command: make ui-build
+    secrets:
+      PRUSA_CONNECT_EXTENSION_SIGNING_KEY: ${{ secrets.PRUSA_CONNECT_EXTENSION_SIGNING_KEY }}
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
