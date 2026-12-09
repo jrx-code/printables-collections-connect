@@ -14,8 +14,9 @@ import (
 const maxImportBody = 128 << 10
 
 type server struct {
-	store *libraryStore
-	parts partsClient
+	store      *libraryStore
+	parts      partsClient
+	printables printablesClient
 }
 
 type refusal struct {
@@ -31,6 +32,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /library", asPrincipal(s.getLibrary))
 	mux.HandleFunc("GET /browser-helper", asPrincipal(downloadBrowserHelper))
 	mux.HandleFunc("POST /imports", asPrincipal(s.importLinks))
+	mux.HandleFunc("POST /collection-preview", asPrincipal(s.previewPrintables))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
 	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
 	return mux
@@ -163,4 +165,22 @@ func writeJSON(w http.ResponseWriter, contentType string, status int, value any)
 	if err := json.NewEncoder(w).Encode(value); err != nil {
 		log.Printf("response could not be written: %T", err)
 	}
+}
+
+func (s *server) previewPrintables(w http.ResponseWriter, r *http.Request, _ string) {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+	decoder.DisallowUnknownFields()
+	var input struct {
+		URL string `json:"url"`
+	}
+	if decoder.Decode(&input) != nil || decoder.Decode(new(any)) != io.EOF {
+		refuse(w, problem(400, "bad_request"))
+		return
+	}
+	result, issue := s.printables.preview(r.Context(), input.URL)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	answer(w, http.StatusOK, result)
 }

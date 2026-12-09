@@ -17,7 +17,7 @@ import (
 
 const (
 	moduleName = "printables-collections"
-	version    = extension.Version("0.2.0")
+	version    = extension.Version("0.2.1")
 )
 
 //go:embed openapi.json
@@ -34,7 +34,7 @@ func main() {
 
 func run(ctx context.Context) error {
 	store := &libraryStore{}
-	app := &server{store: store}
+	app := &server{store: store, printables: newPrintablesClient()}
 	methods := wirerpc.Methods{
 		wirerpc.MethodInfo: func(context.Context, wirerpc.Call) (any, error) {
 			return routesapi.Describe(wirerpc.Info{

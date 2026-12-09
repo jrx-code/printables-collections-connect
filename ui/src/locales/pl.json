@@ -36,9 +36,9 @@
   "error.permission": "Twoje konto Connect potrzebuje uprawnień do tej operacji.",
   "error.general": "Dodatek nie ukończył operacji. Spróbuj ponownie.",
   "printables.title": "Importuj z Printables",
-  "printables.connect": "Zainstaluj pomocnika przeglądarkowego JI-Collections i kliknij jego ikonę na tej stronie, aby go połączyć.",
-  "printables.url": "Adres kolekcji lub profilu Printables",
-  "printables.read_url": "Wczytaj z Printables",
+  "printables.connect": "Aby odczytać kolekcje z zalogowanego konta, połącz pomocnika przeglądarkowego.",
+  "printables.url": "Adres kolekcji Printables",
+  "printables.read_url": "Pobierz dane kolekcji",
   "printables.account": "Moje kolekcje Printables",
   "printables.choose": "Wybierz kolekcję",
   "printables.no_collections": "Brak kolekcji.",
@@ -54,5 +54,9 @@
   "printables.error.unavailable": "Pomocnik przeglądarkowy nie odpowiedział. Połącz go ponownie i spróbuj jeszcze raz.",
   "error.invalid_source": "Podaj poprawny adres kolekcji Printables.",
   "error.collection_name_taken": "Ta nazwa jest już używana przez inną powiązaną kolekcję. Wybierz inną nazwę.",
-  "printables.download": "Pobierz pomocnika Chrome"
+  "printables.download": "Pobierz pomocnika Chrome",
+  "printables.public_help": "Publiczną kolekcję możesz pobrać bez pomocnika Chrome.",
+  "error.printables_unavailable": "Kolekcja jest niedostępna bez logowania. Jeśli jest prywatna, połącz pomocnika przeglądarkowego.",
+  "error.printables_failed": "Printables nie zwróciło danych kolekcji. Spróbuj ponownie.",
+  "error.printables_limit": "Kolekcja przekracza limit 250 modeli na import."
 }

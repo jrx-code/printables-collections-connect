@@ -36,9 +36,9 @@
   "error.permission": "Your Connect account needs permission to perform this action.",
   "error.general": "The extension could not complete the request. Try again.",
   "printables.title": "Import from Printables",
-  "printables.connect": "Install the JI-Collections Printables Helper and click its toolbar icon on this page to connect it.",
-  "printables.url": "Printables collection or profile URL",
-  "printables.read_url": "Load from Printables",
+  "printables.connect": "For collections from your signed-in account, connect the browser helper.",
+  "printables.url": "Printables collection URL",
+  "printables.read_url": "Load collection data",
   "printables.account": "My Printables collections",
   "printables.choose": "Choose a collection",
   "printables.no_collections": "No collections were found.",
@@ -54,5 +54,9 @@
   "printables.error.unavailable": "The browser helper did not respond. Reconnect it and try again.",
   "error.invalid_source": "Enter a valid Printables collection URL.",
   "error.collection_name_taken": "That name is used by a different linked collection. Choose another name.",
-  "printables.download": "Download the Chrome helper"
+  "printables.download": "Download the Chrome helper",
+  "printables.public_help": "Public collections load without the browser helper.",
+  "error.printables_unavailable": "The collection is unavailable to a signed-out request. For a private collection, connect the browser helper.",
+  "error.printables_failed": "Printables did not return usable collection data. Try again.",
+  "error.printables_limit": "The collection exceeds the import limit of 250 models."
 }

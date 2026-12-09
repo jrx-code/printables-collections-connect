@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "paths": {
     "/library": {
@@ -285,6 +285,65 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection-preview": {
+      "post": {
+        "operationId": "preview-printables-collection",
+        "summary": "Read a public Printables collection",
+        "description": "Fetches the collection name and model URLs for preview without changing the saved library.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Collection preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "url",
+                    "models"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    }
+                  }
                 }
               }
             }

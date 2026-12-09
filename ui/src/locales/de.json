@@ -36,9 +36,9 @@
   "error.permission": "Ihr Connect-Konto benötigt die Berechtigung für diese Aktion.",
   "error.general": "Die Erweiterung konnte die Anfrage nicht abschließen. Versuchen Sie es erneut.",
   "printables.title": "Aus Printables importieren",
-  "printables.connect": "Installieren Sie den JI-Collections Printables Helper. Klicken Sie zum Verbinden auf sein Symbol in der Symbolleiste, während diese Seite geöffnet ist.",
-  "printables.url": "URL einer Sammlung oder eines Printables-Profils",
-  "printables.read_url": "Aus Printables laden",
+  "printables.connect": "Verbinden Sie für Sammlungen Ihres angemeldeten Kontos den Browser-Helfer.",
+  "printables.url": "URL der Printables-Sammlung",
+  "printables.read_url": "Sammlungsdaten laden",
   "printables.account": "Meine Printables-Sammlungen",
   "printables.choose": "Sammlung auswählen",
   "printables.no_collections": "Keine Sammlungen gefunden.",
@@ -54,5 +54,9 @@
   "printables.error.unavailable": "Die Browser-Erweiterung hat nicht geantwortet. Verbinden Sie sie erneut und versuchen Sie es noch einmal.",
   "error.invalid_source": "Geben Sie eine gültige URL einer Printables-Sammlung ein.",
   "error.collection_name_taken": "Dieser Name wird bereits von einer anderen verknüpften Sammlung verwendet. Wählen Sie einen anderen Namen.",
-  "printables.download": "Chrome-Helfer herunterladen"
+  "printables.download": "Chrome-Helfer herunterladen",
+  "printables.public_help": "Öffentliche Sammlungen lassen sich ohne Browser-Helfer laden.",
+  "error.printables_unavailable": "Die Sammlung ist ohne Anmeldung nicht verfügbar. Verbinden Sie für private Sammlungen den Browser-Helfer.",
+  "error.printables_failed": "Printables hat keine Sammlungsdaten geliefert. Versuchen Sie es erneut.",
+  "error.printables_limit": "Die Sammlung überschreitet das Limit von 250 Modellen pro Import."
 }

@@ -18,6 +18,7 @@
   let name = $state('');
   let links = $state('');
   let source = $state('');
+  let readingCollection = $state(false);
   let replace = $state(false);
   let showImport = $state(false);
   let loading = $state(true);
@@ -85,7 +86,7 @@
 
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
-    if (working) return;
+    if (working || readingCollection) return;
     working = true;
     formError = '';
     try {
@@ -153,7 +154,7 @@
             <button type="button" class="quiet" disabled={working} onclick={() => (showImport = false)}>{t('cancel')}</button>
           {/if}
         </div>
-        <PrintablesImport {source} onCollection={loadSource} />
+        <PrintablesImport {source} onCollection={loadSource} onReading={(value) => (readingCollection = value)} />
         <label for="collection-name">{t('collection_name')}</label>
         <input id="collection-name" bind:value={name} maxlength="100" required disabled={working} />
         <label for="model-links">{t('model_links')}</label>
@@ -167,7 +168,7 @@
           <p class="meta">{t('replace_help')}</p>
         {/if}
         {#if formError}<div class="notice" role="alert">{formError}</div>{/if}
-        <button type="submit" class="primary" disabled={working || !!saving}>
+        <button type="submit" class="primary" disabled={working || readingCollection || !!saving}>
           {working ? t('importing') : source ? t('printables.save') : t('import_links')}
         </button>
       </form>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Fill the name and model links from an unauthenticated public Printables collection URL directly in Connect.
+
 ## 0.2.0
 
 - Load a public collection or list public collections from a Printables profile URL.

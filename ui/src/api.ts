@@ -35,6 +35,8 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
     }, request, signal);
 
   return {
+    previewCollection: (url: string) =>
+      call<{name: string; url: string; models: string[]}>('preview-printables-collection', 'POST', '/collection-preview', { body: { url } }),
     library: () => call<Library>('get-library', 'GET', '/library'),
     links: () => call<PartsLinks>('get-parts-links', 'GET', '/parts-links'),
     import: (name: string, links: string, replace: boolean, source: string) =>
@@ -53,6 +55,7 @@ const codes = new Set([
   'INVALID_NAME', 'INVALID_LINK', 'TOO_MANY_LINKS', 'NO_LINKS', 'LIBRARY_LIMIT',
   'IMPORT_TOO_LARGE', 'PARTS_UNAVAILABLE', 'PARTS_FORBIDDEN', 'PARTS_FAILED',
   'DUPLICATE_PARTS', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
+  'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT',
 ]);
 
 export const message = (host: ModuleHost, error: unknown) => {
