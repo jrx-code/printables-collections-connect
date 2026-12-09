@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Show the JI-Collections name in Connect and in the Marketplace listing.
+
 ## 0.1.0
 
 - Import Printables model links into personal collections, with merge and replace modes.

@@ -1,4 +1,4 @@
-// Printables Collections is a Prusa Connect Local module.
+// JI-Collections is a Prusa Connect Local module.
 package main
 
 import (
@@ -17,7 +17,7 @@ import (
 
 const (
 	moduleName = "printables-collections"
-	version    = extension.Version("0.1.0")
+	version    = extension.Version("0.1.1")
 )
 
 //go:embed openapi.json

@@ -1,9 +1,9 @@
 name: printables-collections
-title: Printables Collections
+title: JI-Collections
 summary: Organise imported Printables model links into collections and save selected models in Parts.
 codeowner: JI ENGINEERING
 kind: sink
-version: 0.1.0
+version: 0.1.1
 license: MIT
 contract_major: 1
 openapi: openapi.json
@@ -30,5 +30,5 @@ ui:
   contributes:
     pages:
       - path: collections
-        title: Printables Collections
+        title: JI-Collections
         icon: layers
