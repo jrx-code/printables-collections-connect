@@ -30,7 +30,6 @@ func problem(status int, code string) *refusal { return &refusal{Status: status,
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /library", asPrincipal(s.getLibrary))
-	mux.HandleFunc("GET /browser-helper", asPrincipal(downloadBrowserHelper))
 	mux.HandleFunc("POST /imports", asPrincipal(s.importLinks))
 	mux.HandleFunc("POST /collection-preview", asPrincipal(s.previewPrintables))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))

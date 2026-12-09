@@ -86,7 +86,7 @@ func (c printablesClient) page(ctx context.Context, id, cursor string) (publicCo
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "JI-Collections/0.2.1")
+	req.Header.Set("User-Agent", "JI-Collections/0.2.2")
 	res, err := c.client.Do(req)
 	if err != nil {
 		return response, problem(502, "printables_failed")

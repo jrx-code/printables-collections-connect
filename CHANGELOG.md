@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Focus collection import on public Printables URLs.
+
 ## 0.2.1
 
 - Fill the name and model links from an unauthenticated public Printables collection URL directly in Connect.
