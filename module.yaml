@@ -3,7 +3,7 @@ title: JI-Collections
 summary: Organise imported Printables model links into collections and save selected models in Parts.
 codeowner: JI ENGINEERING
 kind: sink
-version: 0.2.2
+version: 0.3.0
 license: MIT
 contract_major: 1
 openapi: openapi.json
@@ -17,16 +17,49 @@ platforms:
 require:
   core: ">=0.1.0-beta.3"
   core-routes.call: "*"
+  core-device.get: "*"
+  core-device.list: "*"
+  core-device.print: "*"
+  core-storage.stat: "*"
+  core-storage.read: "*"
+  core-storage.write: "*"
+permissions:
+  - observe
+  - operate
+  - read_storage
+  - write_storage
 suggest:
   com.github.aux.prusa3d.parts: Save selected collection models as Parts entries.
+  com.github.aux.prusa3d.server-slicing: Slice the 3MF prepared with the operator's INDX settings.
+  com.github.aux.prusa3d.simple-queue: Add a prepared print to the printer queue.
 calls:
   - com.github.aux.prusa3d.parts
+  - com.github.aux.prusa3d.server-slicing
+  - com.github.aux.prusa3d.simple-queue
 egress:
   - host: api.printables.com
     ports: [443]
     from: process
-    why: Loads the selected public collection name and model links when the operator asks.
-    sends: Only the public collection ID and page cursor. No credentials or printer data.
+    why: Looks up public collections and requests selected public geometry files.
+    sends: Collection, model and file identifiers and pagination cursors.
+  - host: files.printables.com
+    ports: [443]
+    from: process
+    why: Downloads the selected STL or 3MF when Printables offers an anonymous link.
+    sends: Only the download request returned by Printables.
+options:
+  - key: slicer_binary
+    type: string
+    default: ""
+    summary: Absolute path to a local PrusaSlicer 2.9.7 CLI.
+  - key: profiles_dir
+    type: string
+    default: ""
+    summary: Absolute path to trusted flattened INDX profiles.
+  - key: print_storage
+    type: string
+    default: ""
+    summary: Connect storage for prepared projects and G-code.
 needs:
   data: true
   memory_mib: 96

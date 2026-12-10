@@ -67,40 +67,47 @@ type publicCollectionPage struct {
 	} `json:"data"`
 }
 
+func (c printablesClient) graphql(ctx context.Context, query string, variables map[string]any, response any) *refusal {
+	body, err := json.Marshal(struct {
+		Query     string         `json:"query"`
+		Variables map[string]any `json:"variables"`
+	}{query, variables})
+	if err != nil {
+		return problem(500, "internal")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(body))
+	if err != nil {
+		return problem(500, "internal")
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "JI-Collections/"+string(version))
+	res, err := c.client.Do(req)
+	if err != nil {
+		return problem(502, "printables_failed")
+	}
+	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound || res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden {
+		return problem(404, "printables_unavailable")
+	}
+	if res.StatusCode != http.StatusOK {
+		return problem(502, "printables_failed")
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, maxPageBytes+1))
+	if err != nil || len(data) > maxPageBytes || json.Unmarshal(data, response) != nil {
+		return problem(502, "printables_failed")
+	}
+	return nil
+}
+
 func (c printablesClient) page(ctx context.Context, id, cursor string) (publicCollectionPage, *refusal) {
 	var response publicCollectionPage
 	variables := map[string]any{"id": id, "cursor": nil}
 	if cursor != "" {
 		variables["cursor"] = cursor
 	}
-	body, err := json.Marshal(struct {
-		Query     string         `json:"query"`
-		Variables map[string]any `json:"variables"`
-	}{collectionQuery, variables})
-	if err != nil {
-		return response, problem(500, "internal")
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(body))
-	if err != nil {
-		return response, problem(500, "internal")
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "JI-Collections/0.2.2")
-	res, err := c.client.Do(req)
-	if err != nil {
-		return response, problem(502, "printables_failed")
-	}
-	defer res.Body.Close()
-	if res.StatusCode == http.StatusNotFound || res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden {
-		return response, problem(404, "printables_unavailable")
-	}
-	if res.StatusCode != http.StatusOK {
-		return response, problem(502, "printables_failed")
-	}
-	data, err := io.ReadAll(io.LimitReader(res.Body, maxPageBytes+1))
-	if err != nil || len(data) > maxPageBytes || json.Unmarshal(data, &response) != nil {
-		return response, problem(502, "printables_failed")
+	if issue := c.graphql(ctx, collectionQuery, variables, &response); issue != nil {
+		return response, issue
 	}
 	if response.Data.Collection == nil {
 		return response, problem(404, "printables_unavailable")

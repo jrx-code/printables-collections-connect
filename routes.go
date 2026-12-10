@@ -17,6 +17,7 @@ type server struct {
 	store      *libraryStore
 	parts      partsClient
 	printables printablesClient
+	printing   *printService
 }
 
 type refusal struct {
@@ -34,6 +35,10 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /collection-preview", asPrincipal(s.previewPrintables))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
 	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
+	mux.HandleFunc("GET /models/{id}/print-options", asPrincipal(s.printOptions))
+	mux.HandleFunc("POST /models/{id}/prepare-print", asPrincipal(s.preparePrint))
+	mux.HandleFunc("GET /print-jobs/{job}", asPrincipal(s.printJob))
+	mux.HandleFunc("POST /print-jobs/{job}", asPrincipal(s.printJob))
 	return mux
 }
 

@@ -3,6 +3,7 @@
   import { collectionApi, message, partsHref } from './api';
   import type { Library, PartsLinks } from './api';
   import { currentHost } from './host';
+  import PrintSetup from './print-setup.svelte';
   import PrintablesImport from './printables-import.svelte';
 
   const host = currentHost();
@@ -23,6 +24,7 @@
   let showImport = $state(false);
   let loading = $state(true);
   let working = $state(false);
+  let printModel = $state('');
   let saving = $state('');
   let saved = $state('');
   let loadError = $state('');
@@ -62,6 +64,7 @@
   const select = (collection: string) => {
     selected = collection;
     query = '';
+    printModel = '';
     actionError = '';
     saved = '';
   };
@@ -221,6 +224,8 @@
                         <a class="model-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title || t('model_number', { id })}</a>
                         {#if item.title}<span class="meta">{t('model_number', { id })}</span>{/if}
                       </div>
+                      <button class="secondary" type="button" aria-expanded={printModel === id}
+                        onclick={() => printModel = printModel === id ? '' : id}>{t('printing.open')}</button>
                       {#if linked}
                         <a class="secondary" href={partsHref(linked)}>{t('open_parts')}</a>
                       {:else}
@@ -229,6 +234,9 @@
                         </button>
                       {/if}
                     </li>
+                    {#if printModel === id}
+                      <li class="print-panel"><PrintSetup {item} /></li>
+                    {/if}
                   {/if}
                 {/each}
               </ul>
@@ -268,6 +276,7 @@
   input:not([type='checkbox']), textarea { inline-size: 100%; border: 1px solid var(--border); background: var(--background); color: var(--foreground); border-radius: .45rem; padding: .5rem .65rem; font: inherit; }
   textarea { resize: vertical; }
   .models li { border-block-start: 1px solid var(--border); padding-block: .75rem; }
+  .models .print-panel { display: block; }
   .models li:last-child { padding-block-end: 0; }
   .model-text { display: grid; min-inline-size: 0; gap: .15rem; overflow-wrap: anywhere; }
   .model-title { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }

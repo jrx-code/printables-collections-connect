@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.2.2"
+    "version": "0.3.0"
   },
   "paths": {
     "/library": {
@@ -329,6 +329,225 @@
             }
           }
         }
+      }
+    },
+    "/models/{id}/print-options": {
+      "get": {
+        "operationId": "print-options",
+        "summary": "List public files and compatible printer tools",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List public files and compatible printer tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read the public files for a saved model and report connected printers with the configured INDX tool layout."
+      }
+    },
+    "/models/{id}/prepare-print": {
+      "post": {
+        "operationId": "prepare-print",
+        "summary": "Prepare an INDX project and submit it for slicing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Prepare an INDX project and submit it for slicing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "device": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "integer"
+                  },
+                  "material": {
+                    "type": "string"
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "plate": {
+                    "type": "string"
+                  },
+                  "preset": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string"
+                  },
+                  "upload": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "device",
+                  "tool",
+                  "material",
+                  "brand",
+                  "plate",
+                  "preset",
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Download a selected public file or use the signed-in person’s upload, apply the selected preset and submit a project to Server Slicing."
+      }
+    },
+    "/print-jobs/{job}": {
+      "get": {
+        "operationId": "print-job",
+        "summary": "Read the prepared print status",
+        "parameters": [
+          {
+            "name": "job",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the prepared print status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read slicing progress, the resulting file and current printer readiness for the owner of the print preview."
+      },
+      "post": {
+        "operationId": "dispatch-print",
+        "summary": "Send a prepared print to the printer or queue",
+        "parameters": [
+          {
+            "name": "job",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Send a prepared print to the printer or queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Send the completed file to a ready printer or hand it to Print Queue after rechecking the tool."
       }
     }
   },

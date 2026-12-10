@@ -25,6 +25,29 @@ export interface PartLink {
 
 export type PartsLinks = Record<string, PartLink>;
 
+export interface ModelFile { id: string; name: string; fileSize: number }
+export interface PrinterTool { number: number; nozzle: number; material: string; color?: string }
+export interface PrintTarget { id: string; name: string; tools: PrinterTool[] }
+export interface PrintOptions { files: ModelFile[]; printers: PrintTarget[]; storage: string }
+export interface SliceJob {
+  id: string;
+  state: 'queued' | 'running' | 'failed' | 'done' | 'canceled';
+  progress: number;
+  ready: boolean;
+  sent: boolean;
+  result?: { storage: string; path: string; estimated_seconds?: number; filament_g?: number };
+}
+export interface PrintChoice {
+  device: string;
+  tool: number;
+  material: string;
+  brand: string;
+  plate: string;
+  preset: string;
+  file: string;
+  upload?: string;
+}
+
 export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
   const root = `/api/v1/modules/${encodeURIComponent(host.namespace)}`;
   const transport: Transport = host.client.transport;
@@ -37,6 +60,12 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
   return {
     previewCollection: (url: string) =>
       call<{name: string; url: string; models: string[]}>('preview-printables-collection', 'POST', '/collection-preview', { body: { url } }),
+    printOptions: (id: string) => call<PrintOptions>('print-options', 'GET', '/models/{id}/print-options', { path: { id } }),
+    preparePrint: (id: string, choice: PrintChoice) =>
+      call<SliceJob>('prepare-print', 'POST', '/models/{id}/prepare-print', { path: { id }, body: choice }),
+    printJob: (job: string) => call<SliceJob>('print-job', 'GET', '/print-jobs/{job}', { path: { job } }),
+    dispatchPrint: (job: string, action: 'print' | 'queue') =>
+      call<SliceJob>('dispatch-print', 'POST', '/print-jobs/{job}', { path: { job }, body: { action } }),
     library: () => call<Library>('get-library', 'GET', '/library'),
     links: () => call<PartsLinks>('get-parts-links', 'GET', '/parts-links'),
     import: (name: string, links: string, replace: boolean, source: string) =>
@@ -55,7 +84,9 @@ const codes = new Set([
   'INVALID_NAME', 'INVALID_LINK', 'TOO_MANY_LINKS', 'NO_LINKS', 'LIBRARY_LIMIT',
   'IMPORT_TOO_LARGE', 'PARTS_UNAVAILABLE', 'PARTS_FORBIDDEN', 'PARTS_FAILED',
   'DUPLICATE_PARTS', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
-  'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT',
+  'DOWNLOAD_IN_BROWSER', 'SLICING_UNAVAILABLE', 'SLICING_FAILED', 'SLICING_BUSY',
+  'INVALID_MODEL_FILE', 'PROJECT_FAILED', 'TOOL_CHANGED', 'PRINT_JOB_EXPIRED',
+  'PRINTER_NOT_READY', 'PRINT_NOT_SENT', 'PERMISSION', 'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT',
 ]);
 
 export const message = (host: ModuleHost, error: unknown) => {

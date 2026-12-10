@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Prepare prints from public Printables models with compatible INDX tools, filament and plate profiles.
+- Use the local PrusaSlicer, Server Slicing and Print Queue to complete the workflow in Connect.
+- Offer STL or 3MF upload when the public download requires the Printables website.
+
 ## 0.2.2
 
 - Focus collection import on public Printables URLs.

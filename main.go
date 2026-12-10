@@ -6,8 +6,11 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"github.com/prusa3d/prusa-connect/sdk/deviceapi"
+	"github.com/prusa3d/prusa-connect/sdk/storageapi"
 	"os"
 	"os/signal"
+	"path/filepath"
 
 	"github.com/prusa3d/prusa-connect/sdk/extension"
 	"github.com/prusa3d/prusa-connect/sdk/routesapi"
@@ -17,7 +20,7 @@ import (
 
 const (
 	moduleName = "printables-collections"
-	version    = extension.Version("0.2.2")
+	version    = extension.Version("0.3.0")
 )
 
 //go:embed openapi.json
@@ -34,7 +37,8 @@ func main() {
 
 func run(ctx context.Context) error {
 	store := &libraryStore{}
-	app := &server{store: store, printables: newPrintablesClient()}
+	printing := &printService{}
+	app := &server{store: store, printables: newPrintablesClient(), printing: printing}
 	methods := wirerpc.Methods{
 		wirerpc.MethodInfo: func(context.Context, wirerpc.Call) (any, error) {
 			return routesapi.Describe(wirerpc.Info{
@@ -42,10 +46,15 @@ func run(ctx context.Context) error {
 				Serves: []wirerpc.Method{wirerpc.MethodConfigure},
 			}, openAPI)
 		},
-		wirerpc.MethodConfigure: wirerpc.ConfigureGranted(func(_ context.Context, _ struct{}, grants wirerpc.Grants) error {
+		wirerpc.MethodConfigure: wirerpc.ConfigureGranted(func(_ context.Context, settings printSettings, grants wirerpc.Grants) error {
 			if grants.Data == "" {
 				return errors.New("the module needs its data directory")
 			}
+			if (settings.Binary != "" && !filepath.IsAbs(settings.Binary)) ||
+				(settings.Profiles != "" && !filepath.IsAbs(settings.Profiles)) {
+				return errors.New("slicer and profiles require absolute paths")
+			}
+			printing.settings = settings
 			store.setDirectory(grants.Data)
 			return nil
 		}),
@@ -59,6 +68,9 @@ func run(ctx context.Context) error {
 		return err
 	}
 	app.parts.call = routesapi.NewClient(conn)
+	printing.routes = app.parts.call
+	printing.devices = deviceapi.NewClient(conn)
+	printing.files = storageapi.NewClient(conn)
 	line, err := (wire.Handshake{
 		Protocol: wire.ProtocolMajor, MinMinor: wire.MinMinor, MaxMinor: wire.MaxMinor, Address: wire.StdioAddress,
 	}).Line()
