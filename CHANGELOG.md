@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Align model actions and print form controls at desktop and mobile widths.
+
 ## 0.3.0
 
 - Prepare prints from public Printables models with compatible INDX tools, filament and plate profiles.

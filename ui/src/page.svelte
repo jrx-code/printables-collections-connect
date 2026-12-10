@@ -224,15 +224,17 @@
                         <a class="model-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title || t('model_number', { id })}</a>
                         {#if item.title}<span class="meta">{t('model_number', { id })}</span>{/if}
                       </div>
-                      <button class="secondary" type="button" aria-expanded={printModel === id}
-                        onclick={() => printModel = printModel === id ? '' : id}>{t('printing.open')}</button>
-                      {#if linked}
-                        <a class="secondary" href={partsHref(linked)}>{t('open_parts')}</a>
-                      {:else}
-                        <button class="secondary" type="button" disabled={!!saving || working} onclick={() => save(id)}>
-                          {saving === id ? t('saving') : t('save_parts')}
-                        </button>
-                      {/if}
+                      <div class="model-actions">
+                        <button class="secondary" type="button" aria-expanded={printModel === id}
+                          onclick={() => printModel = printModel === id ? '' : id}>{t('printing.open')}</button>
+                        {#if linked}
+                          <a class="secondary" href={partsHref(linked)}>{t('open_parts')}</a>
+                        {:else}
+                          <button class="secondary" type="button" disabled={!!saving || working} onclick={() => save(id)}>
+                            {saving === id ? t('saving') : t('save_parts')}
+                          </button>
+                        {/if}
+                      </div>
                     </li>
                     {#if printModel === id}
                       <li class="print-panel"><PrintSetup {item} /></li>
@@ -250,7 +252,7 @@
 
 <style>
   .collections-page { display: grid; gap: 1.25rem; max-inline-size: 73rem; margin-inline: auto; padding: 1.5rem; color: var(--foreground); }
-  .top, .section-heading, .models li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top, .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .top { align-items: end; flex-wrap: wrap; }
   h1, h2, p { margin: 0; }
   h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 650; letter-spacing: -.025em; }
@@ -260,6 +262,7 @@
   .workspace { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; min-inline-size: 0; padding: 1rem; }
   .import, .listing, .shelves { display: grid; gap: .75rem; }
+  .listing { container-type: inline-size; }
   .import { max-inline-size: 45rem; }
   .import button[type='submit'] { justify-self: start; }
   ul { margin: 0; padding: 0; list-style: none; }
@@ -276,15 +279,41 @@
   input:not([type='checkbox']), textarea { inline-size: 100%; border: 1px solid var(--border); background: var(--background); color: var(--foreground); border-radius: .45rem; padding: .5rem .65rem; font: inherit; }
   textarea { resize: vertical; }
   .models li { border-block-start: 1px solid var(--border); padding-block: .75rem; }
-  .models .print-panel { display: block; }
+  .models li:not(.print-panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    align-items: center;
+    gap: .75rem;
+  }
+  .model-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .model-actions .secondary {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding-inline: .5rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .models li:last-child { padding-block-end: 0; }
   .model-text { display: grid; min-inline-size: 0; gap: .15rem; overflow-wrap: anywhere; }
   .model-title { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
   .notice { border-inline-start: .2rem solid var(--primary); background: var(--muted); padding: .55rem .75rem; font-size: .875rem; }
   :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  @container (max-width: 35rem) {
+    .models li:not(.print-panel) { grid-template-columns: minmax(0, 1fr); }
+    .model-actions { inline-size: min(100%, 20rem); }
+  }
   @media (max-width: 46rem) {
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .collections-page { padding: .85rem; }
-    .section-heading, .models li { flex-wrap: wrap; }
+    .section-heading { flex-wrap: wrap; }
   }
 </style>

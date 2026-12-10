@@ -136,7 +136,7 @@
   <form onsubmit={prepare} hidden={complete}>
     <fieldset disabled={working}>
       {#if options.files.length}
-        <label>{t('printing.file')}
+        <label class="full-width">{t('printing.file')}
           <select bind:value={file} disabled={!!upload}>
             {#each options.files as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
           </select>
@@ -179,14 +179,16 @@
       </label>
     </fieldset>
     {#if showUpload}
-      <p class="upload"><a href={item.url + '/files'} target="_blank" rel="noopener noreferrer">{t('printing.printables_files')}</a>
+      <div class="upload"><a href={item.url + '/files'} target="_blank" rel="noopener noreferrer">{t('printing.printables_files')}</a>
         <label>{t('printing.local_file')}
           <input type="file" accept=".stl,.3mf" disabled={working} onchange={(e) => upload = e.currentTarget.files?.[0]} />
         </label>
-      </p>
+      </div>
     {/if}
-    <button type="submit" disabled={working || !selected || !compatible(selected) || !(file || upload)}>{t('printing.slice')}</button>
-    {#if !showUpload}<button type="button" disabled={working} onclick={() => showUpload = true}>{t('printing.local_file')}</button>{/if}
+    <div class="actions">
+      <button class="primary" type="submit" disabled={working || !selected || !compatible(selected) || !(file || upload)}>{t('printing.slice')}</button>
+      {#if !showUpload}<button type="button" disabled={working} onclick={() => showUpload = true}>{t('printing.local_file')}</button>{/if}
+    </div>
   </form>
   {#if working}<p role="status">{t('printing.working')}{job && job.progress > 0 ? ' ' + job.progress + '%' : ''}</p>{/if}
   {#if job?.state === 'failed' || job?.state === 'canceled'}<p role="alert">{t('error.slicing_failed')}</p>{/if}
@@ -196,24 +198,50 @@
         minutes: Math.ceil((job.result.estimated_seconds ?? 0) / 60) || '–',
         grams: job.result.filament_g?.toFixed(1) ?? '–',
       })}</p>
-      {#if !job.sent}
-        <button type="button" disabled={busy || !job.ready} onclick={() => dispatch('print')}>{t('printing.print')}</button>
-        <button type="button" disabled={busy} onclick={() => dispatch('queue')}>{t('printing.queue')}</button>
-        {#if !job.ready}<p>{t('error.printer_not_ready')}</p>{/if}
-      {:else}
+      <div class="actions">
+        {#if !job.sent}
+          <button class="primary" type="button" disabled={busy || !job.ready} onclick={() => dispatch('print')}>{t('printing.print')}</button>
+          <button type="button" disabled={busy} onclick={() => dispatch('queue')}>{t('printing.queue')}</button>
+        {/if}
+        <button type="button" disabled={busy} onclick={reset}>{t('printing.reset')}</button>
+      </div>
+      {#if job.sent}
         <p role="status">{sentMessage}</p>
+      {:else if !job.ready}
+        <p>{t('error.printer_not_ready')}</p>
       {/if}
-      <button type="button" disabled={busy} onclick={reset}>{t('printing.reset')}</button>
     </div>
   {/if}
 {/if}
 
 <style>
-  fieldset { display: flex; flex-wrap: wrap; gap: .75rem; border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; }
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: .75rem;
+    border: 0;
+    padding: 0;
+    margin: 0 0 .75rem;
+    min-inline-size: 0;
+  }
+  .full-width { grid-column: 1 / -1; }
   label { display: grid; gap: .3rem; min-width: 0; }
   button, select, input { color: inherit; font: inherit; }
-  button, select { background: var(--surface); border: 1px solid var(--border); border-radius: .4rem; padding: .4rem .65rem; max-width: 100%; }
-  button { cursor: pointer; margin: 0 .35rem .25rem 0; }
+  button, select {
+    box-sizing: border-box;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: .45rem;
+    padding: .4rem .65rem;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+  }
+  select, input[type='file'] { inline-size: 100%; min-inline-size: 0; }
+  button { cursor: pointer; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  button.primary { background: var(--primary-fill, var(--primary)); color: var(--primary-foreground); }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .result { display: grid; gap: .5rem; }
   button:disabled { opacity: .6; cursor: default; }
   .upload, .result { margin-block: .7rem; }
   .upload label { margin-block: .55rem; }
