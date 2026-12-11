@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Save model projects in a personal JI Collections list.
+- Display Printables thumbnails on model rows and use model images as collection covers.
+
 ## 0.3.1
 
 - Align model actions and print form controls at desktop and mobile widths.

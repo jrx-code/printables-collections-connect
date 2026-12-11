@@ -33,6 +33,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /library", asPrincipal(s.getLibrary))
 	mux.HandleFunc("POST /imports", asPrincipal(s.importLinks))
 	mux.HandleFunc("POST /collection-preview", asPrincipal(s.previewPrintables))
+	mux.HandleFunc("POST /thumbnails", asPrincipal(s.modelThumbnails))
+	mux.HandleFunc("POST /models/{id}/save", asPrincipal(s.saveProject))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
 	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
 	mux.HandleFunc("GET /models/{id}/print-options", asPrincipal(s.printOptions))
@@ -94,6 +96,19 @@ func (s *server) importLinks(w http.ResponseWriter, r *http.Request, principal s
 		return
 	}
 	lib, issue, err := s.store.update(principal, draft, models)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	if err != nil {
+		failStore(w, err)
+		return
+	}
+	answer(w, http.StatusOK, lib)
+}
+
+func (s *server) saveProject(w http.ResponseWriter, r *http.Request, principal string) {
+	lib, issue, err := s.store.saveProject(principal, r.PathValue("id"))
 	if issue != nil {
 		refuse(w, issue)
 		return

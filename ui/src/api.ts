@@ -14,6 +14,7 @@ export interface Collection {
 }
 
 export interface Library {
+  saved?: string[];
   collections: Collection[];
   models: Record<string, Model>;
 }
@@ -67,6 +68,8 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
     dispatchPrint: (job: string, action: 'print' | 'queue') =>
       call<SliceJob>('dispatch-print', 'POST', '/print-jobs/{job}', { path: { job }, body: { action } }),
     library: () => call<Library>('get-library', 'GET', '/library'),
+    saveProject: (id: string) => call<Library>('save-project', 'POST', '/models/{id}/save', { path: { id } }),
+    thumbnails: (ids: string[]) => call<Record<string, string>>('model-thumbnails', 'POST', '/thumbnails', { body: { ids } }),
     links: () => call<PartsLinks>('get-parts-links', 'GET', '/parts-links'),
     import: (name: string, links: string, replace: boolean, source: string) =>
       call<Library>('import-links', 'POST', '/imports', { body: { name, links, replace, ...(source ? { source } : {}) } }),
@@ -83,7 +86,7 @@ export const partsHref = ({ id, folder }: PartLink) => {
 const codes = new Set([
   'INVALID_NAME', 'INVALID_LINK', 'TOO_MANY_LINKS', 'NO_LINKS', 'LIBRARY_LIMIT',
   'IMPORT_TOO_LARGE', 'PARTS_UNAVAILABLE', 'PARTS_FORBIDDEN', 'PARTS_FAILED',
-  'DUPLICATE_PARTS', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
+  'DUPLICATE_PARTS', 'SAVED_LIMIT', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
   'DOWNLOAD_IN_BROWSER', 'SLICING_UNAVAILABLE', 'SLICING_FAILED', 'SLICING_BUSY',
   'INVALID_MODEL_FILE', 'PROJECT_FAILED', 'TOOL_CHANGED', 'PRINT_JOB_EXPIRED',
   'PRINTER_NOT_READY', 'PRINT_NOT_SENT', 'PERMISSION', 'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT',

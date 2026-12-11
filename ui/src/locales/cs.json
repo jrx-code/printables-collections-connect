@@ -78,5 +78,11 @@
   "error.tool_changed": "Nástroj nebo vložený materiál se změnil. Zkontrolujte tiskárnu a připravte tisk znovu.",
   "error.print_job_expired": "Platnost náhledu vypršela. Slicujte model znovu.",
   "error.printer_not_ready": "Jakmile je plát prázdný, označte tiskárnu jako připravenou v Connectu nebo přidejte tisk do fronty.",
-  "error.print_not_sent": "Connect nemohl zahájit odesílání tisku. Zkontrolujte stav tiskárny."
+  "error.print_not_sent": "Connect nemohl zahájit odesílání tisku. Zkontrolujte stav tiskárny.",
+  "projects.title": "Uložené projekty",
+  "projects.save": "Uložit",
+  "projects.saved": "Uloženo",
+  "projects.confirmed": "Projekt je uložen v JI Collections.",
+  "projects.empty": "Zde se zobrazí uložené projekty.",
+  "error.saved_limit": "Můžete uložit až 250 projektů."
 }

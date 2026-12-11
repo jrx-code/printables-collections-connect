@@ -78,5 +78,11 @@
   "error.tool_changed": "Das Werkzeug oder das geladene Material hat sich geändert. Prüfen Sie den Drucker und bereiten Sie den Druck erneut vor.",
   "error.print_job_expired": "Die Druckvorschau ist abgelaufen. Slicen Sie das Modell erneut.",
   "error.printer_not_ready": "Wenn die Platte frei ist, markieren Sie den Drucker in Connect als bereit oder fügen Sie den Druck zur Warteschlange hinzu.",
-  "error.print_not_sent": "Connect konnte das Senden nicht starten. Prüfen Sie den Druckerstatus."
+  "error.print_not_sent": "Connect konnte das Senden nicht starten. Prüfen Sie den Druckerstatus.",
+  "projects.title": "Gespeicherte Projekte",
+  "projects.save": "Speichern",
+  "projects.saved": "Gespeichert",
+  "projects.confirmed": "Projekt in JI Collections gespeichert.",
+  "projects.empty": "Hier erscheinen gespeicherte Projekte.",
+  "error.saved_limit": "Sie können bis zu 250 Projekte speichern."
 }

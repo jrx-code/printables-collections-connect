@@ -78,5 +78,11 @@
   "error.tool_changed": "The selected tool or its loaded material has changed. Check the printer and prepare the print again.",
   "error.print_job_expired": "This print preview has expired. Slice the model again.",
   "error.printer_not_ready": "Mark the printer ready in Connect when the bed is clear, or add this print to the queue.",
-  "error.print_not_sent": "Connect could not start sending the print. Check the printer status."
+  "error.print_not_sent": "Connect could not start sending the print. Check the printer status.",
+  "projects.title": "Saved projects",
+  "projects.save": "Save",
+  "projects.saved": "Saved",
+  "projects.confirmed": "Project saved in JI Collections.",
+  "projects.empty": "Saved projects appear here.",
+  "error.saved_limit": "You can save up to 250 projects."
 }

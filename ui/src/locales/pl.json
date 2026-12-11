@@ -78,5 +78,11 @@
   "error.tool_changed": "Zmieniło się narzędzie lub załadowany materiał. Sprawdź drukarkę i przygotuj wydruk ponownie.",
   "error.print_job_expired": "Podgląd wydruku wygasł. Potnij model jeszcze raz.",
   "error.printer_not_ready": "Gdy stół będzie pusty, oznacz drukarkę jako gotową w Connect lub dodaj wydruk do kolejki.",
-  "error.print_not_sent": "Connect nie rozpoczął wysyłania wydruku. Sprawdź stan drukarki."
+  "error.print_not_sent": "Connect nie rozpoczął wysyłania wydruku. Sprawdź stan drukarki.",
+  "projects.title": "Zapisane projekty",
+  "projects.save": "Zapisz",
+  "projects.saved": "Zapisano",
+  "projects.confirmed": "Projekt zapisany w JI Collections.",
+  "projects.empty": "Tutaj pojawią się zapisane projekty.",
+  "error.saved_limit": "Możesz zapisać maksymalnie 250 projektów."
 }

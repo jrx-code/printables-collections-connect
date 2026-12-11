@@ -21,6 +21,7 @@ const (
 	maxCollections = 100
 	maxEntries     = 2000
 	maxLinks       = 250
+	maxSaved       = 250
 	maxURLBytes    = 384
 	maxLibrarySize = 1 << 20
 )
@@ -43,6 +44,7 @@ type collection struct {
 
 type library struct {
 	Collections []collection     `json:"collections"`
+	Saved       []string         `json:"saved,omitempty"`
 	Models      map[string]model `json:"models"`
 }
 
@@ -167,6 +169,9 @@ func (l *library) importModels(draft importDraft, models []model) *refusal {
 		}
 	}
 	used := make(map[string]model, len(l.Models))
+	for _, id := range l.Saved {
+		used[id] = l.Models[id]
+	}
 	entryCount := 0
 	for _, c := range l.Collections {
 		entryCount += len(c.Models)
@@ -210,6 +215,26 @@ func (s *libraryStore) update(principal string, draft importDraft, models []mode
 	if issue := lib.importModels(draft, models); issue != nil {
 		return library{}, issue, nil
 	}
+	return lib, nil, s.save(principal, lib)
+}
+
+func (s *libraryStore) saveProject(principal, id string) (library, *refusal, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	lib, err := s.load(principal)
+	if err != nil {
+		return library{}, nil, err
+	}
+	if _, found := lib.Models[id]; !found {
+		return library{}, problem(404, "model_missing"), nil
+	}
+	if slices.Contains(lib.Saved, id) {
+		return lib, nil, nil
+	}
+	if len(lib.Saved) >= maxSaved {
+		return library{}, problem(409, "saved_limit"), nil
+	}
+	lib.Saved = append(lib.Saved, id)
 	return lib, nil, s.save(principal, lib)
 }
 

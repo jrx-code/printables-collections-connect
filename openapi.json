@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.3.1"
+    "version": "0.4.0"
   },
   "paths": {
     "/library": {
@@ -549,6 +549,102 @@
         },
         "description": "Send the completed file to a ready printer or hand it to Print Queue after rechecking the tool."
       }
+    },
+    "/models/{id}/save": {
+      "post": {
+        "operationId": "save-project",
+        "summary": "Save a project in JI Collections",
+        "description": "Keep a model in the signed-in person’s saved projects even when collection memberships change.",
+        "responses": {
+          "200": {
+            "description": "Save a project in JI Collections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/thumbnails": {
+      "post": {
+        "operationId": "model-thumbnails",
+        "summary": "Read model thumbnails",
+        "description": "Find public Printables thumbnail URLs for models in the signed-in person’s library.",
+        "responses": {
+          "200": {
+            "description": "Read model thumbnails",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 24
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -614,6 +710,14 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/Model"
             }
+          },
+          "saved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 250,
+            "description": "Saved project model IDs for the signed-in person."
           }
         }
       },

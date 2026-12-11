@@ -15,6 +15,12 @@
   let library = $state.raw<Library>({ collections: [], models: {} });
   let partLinks = $state.raw<PartsLinks>({});
   let selected = $state('');
+  let showProjects = $state(false);
+  let thumbnails = $state.raw<Record<string, string>>({});
+  const requestedThumbnails = new Set<string>();
+  const pendingThumbnails = new Set<string>();
+  let thumbnailTimer: ReturnType<typeof setTimeout> | undefined;
+  let loadingThumbnails = false;
   let query = $state('');
   let name = $state('');
   let links = $state('');
@@ -26,12 +32,55 @@
   let working = $state(false);
   let printModel = $state('');
   let saving = $state('');
+  let savingProject = $state('');
   let saved = $state('');
   let loadError = $state('');
   let partsError = $state('');
   let actionError = $state('');
   let formError = $state('');
-  const active = $derived(library.collections.find((collection) => collection.name === selected));
+  const savedProjects = $derived(library.saved ?? []);
+  const active = $derived(showProjects
+    ? { name: t('projects.title'), models: savedProjects, source: undefined }
+    : library.collections.find((collection) => collection.name === selected));
+  const thumbnail = (ids: string[]) => ids.map((id) => thumbnails[id]).find(Boolean);
+
+  const loadThumbnails = async () => {
+    if (loadingThumbnails || signal.aborted) return;
+    loadingThumbnails = true;
+    try {
+      while (pendingThumbnails.size && !signal.aborted) {
+        const ids = [...pendingThumbnails].slice(0, 24);
+        for (const id of ids) pendingThumbnails.delete(id);
+        const result = await api.thumbnails(ids);
+        thumbnails = { ...thumbnails, ...result };
+      }
+    } catch {
+      pendingThumbnails.clear();
+    } finally {
+      loadingThumbnails = false;
+    }
+  };
+
+  const watchThumbnail = (node: HTMLElement, ids: string[]) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      for (const id of ids) {
+        if (requestedThumbnails.has(id)) continue;
+        requestedThumbnails.add(id);
+        pendingThumbnails.add(id);
+      }
+      clearTimeout(thumbnailTimer);
+      thumbnailTimer = setTimeout(() => void loadThumbnails(), 35);
+    }, { rootMargin: '180px' });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  };
+
+  const hideThumbnail = (event: Event) => {
+    const image = event.currentTarget as HTMLImageElement;
+    image.hidden = true;
+  };
   const filtered = $derived((active?.models ?? []).filter((id) => {
     const match = query.trim().toLowerCase();
     return `${library.models[id]?.title ?? ''} ${id}`.toLowerCase().includes(match);
@@ -52,7 +101,8 @@
     try {
       library = await api.library();
       selected = library.collections[0]?.name ?? '';
-      showImport = library.collections.length === 0;
+      showProjects = library.collections.length === 0 && savedProjects.length > 0;
+      showImport = library.collections.length === 0 && !showProjects;
       await getLinks();
     } catch (error) {
       if (!signal.aborted) loadError = message(host, error);
@@ -61,8 +111,9 @@
     }
   };
 
-  const select = (collection: string) => {
+  const select = (collection: string, projects = false) => {
     selected = collection;
+    showProjects = projects;
     query = '';
     printModel = '';
     actionError = '';
@@ -89,7 +140,7 @@
 
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
-    if (working || readingCollection) return;
+    if (working || readingCollection || savingProject) return;
     working = true;
     formError = '';
     try {
@@ -126,9 +177,24 @@
     }
   };
 
+  const saveProject = async (id: string) => {
+    if (savingProject || working) return;
+    savingProject = id;
+    actionError = '';
+    saved = '';
+    try {
+      library = await api.saveProject(id);
+      saved = t('projects.confirmed');
+    } catch (error) {
+      if (!signal.aborted) actionError = message(host, error);
+    } finally {
+      savingProject = '';
+    }
+  };
+
   onMount(() => {
     void load();
-    return () => lifetime.abort();
+    return () => { lifetime.abort(); clearTimeout(thumbnailTimer); };
   });
 </script>
 
@@ -177,15 +243,33 @@
       </form>
     {/if}
 
-    {#if library.collections.length}
+    {#if library.collections.length || savedProjects.length}
       <div class="workspace">
         <nav class="panel shelves" aria-label={t('collections')}>
           <h2>{t('collections')}</h2>
           <ul>
+            <li>
+              <button class="collection" type="button" aria-pressed={showProjects} onclick={() => select('', true)}>
+                <span>{t('projects.title')}</span><span class="count">{savedProjects.length}</span>
+              </button>
+            </li>
             {#each library.collections as collection (collection.name)}
               <li>
-                <button class="collection" type="button" aria-pressed={selected === collection.name} onclick={() => select(collection.name)}>
-                  <span>{collection.name}</span><span class="count">{collection.models.length}</span>
+                <button class="collection" type="button" aria-pressed={!showProjects && selected === collection.name} onclick={() => select(collection.name)}>
+                  <span class="collection-label">
+                    {#key collection.models.slice(0, 3).join(',')}
+                      <span class="preview cover" use:watchThumbnail={collection.models.slice(0, 3)}>
+                        {#if thumbnail(collection.models.slice(0, 3))}
+                          {#key thumbnail(collection.models.slice(0, 3))}
+                            <img src={thumbnail(collection.models.slice(0, 3))} alt="" loading="lazy"
+                              referrerpolicy="no-referrer" onerror={hideThumbnail} />
+                          {/key}
+                        {/if}
+                      </span>
+                    {/key}
+                    <span>{collection.name}</span>
+                  </span>
+                  <span class="count">{collection.models.length}</span>
                 </button>
               </li>
             {/each}
@@ -196,7 +280,9 @@
           <div class="panel listing">
             <header class="section-heading">
               <h2>{active.name}</h2>
-              <button type="button" class="quiet" disabled={working} onclick={() => openImport(active.name)}>{t('update_collection')}</button>
+              {#if !showProjects}
+                <button type="button" class="quiet" disabled={working} onclick={() => openImport(active.name)}>{t('update_collection')}</button>
+              {/if}
             </header>
             {#if active.source}
               <a class="model-title meta" href={active.source} target="_blank" rel="noopener noreferrer">{t('printables.open_source')}</a>
@@ -210,7 +296,7 @@
             {#if actionError}<div class="notice" role="alert">{actionError}</div>{/if}
             {#if saved}<p role="status" class="meta">{saved}</p>{/if}
             {#if !active.models.length}
-              <p class="meta">{t('empty_collection')}</p>
+              <p class="meta">{t(showProjects ? 'projects.empty' : 'empty_collection')}</p>
             {:else if !filtered.length}
               <p class="meta">{t('no_results')}</p>
             {:else}
@@ -220,13 +306,22 @@
                   {@const linked = partLinks[id]}
                   {#if item}
                     <li>
-                      <div class="model-text">
-                        <a class="model-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title || t('model_number', { id })}</a>
-                        {#if item.title}<span class="meta">{t('model_number', { id })}</span>{/if}
+                      <div class="model-identity">
+                        <span class="preview model-cover" use:watchThumbnail={[id]}>
+                          {#if thumbnails[id]}
+                            <img src={thumbnails[id]} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={hideThumbnail} />
+                          {/if}
+                        </span>
+                        <div class="model-text">
+                          <a class="model-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title || t('model_number', { id })}</a>
+                          {#if item.title}<span class="meta">{t('model_number', { id })}</span>{/if}
+                        </div>
                       </div>
                       <div class="model-actions">
-                        <button class="secondary" type="button" aria-expanded={printModel === id}
+                        <button class="secondary print-action" type="button" aria-expanded={printModel === id}
                           onclick={() => printModel = printModel === id ? '' : id}>{t('printing.open')}</button>
+                        <button class="secondary" type="button" disabled={!!savingProject || working || savedProjects.includes(id)}
+                          onclick={() => saveProject(id)}>{t(savedProjects.includes(id) ? 'projects.saved' : 'projects.save')}</button>
                         {#if linked}
                           <a class="secondary" href={partsHref(linked)}>{t('open_parts')}</a>
                         {:else}
@@ -281,13 +376,13 @@
   .models li { border-block-start: 1px solid var(--border); padding-block: .75rem; }
   .models li:not(.print-panel) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
     align-items: center;
     gap: .75rem;
   }
   .model-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: .5rem;
   }
   .model-actions .secondary {
@@ -303,13 +398,22 @@
     overflow-wrap: anywhere;
   }
   .models li:last-child { padding-block-end: 0; }
+  .collection-label, .model-identity { display: flex; align-items: center; gap: .65rem; min-inline-size: 0; }
+  .preview { flex-shrink: 0; display: block; overflow: hidden; border-radius: .35rem; background: var(--muted); aspect-ratio: 4 / 3; }
+  .cover { inline-size: 2.5rem; }
+  .model-cover { inline-size: 4rem; }
+  .preview img { inline-size: 100%; block-size: 100%; object-fit: cover; }
   .model-text { display: grid; min-inline-size: 0; gap: .15rem; overflow-wrap: anywhere; }
   .model-title { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
   .notice { border-inline-start: .2rem solid var(--primary); background: var(--muted); padding: .55rem .75rem; font-size: .875rem; }
   :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-  @container (max-width: 35rem) {
+  @container (max-width: 43rem) {
     .models li:not(.print-panel) { grid-template-columns: minmax(0, 1fr); }
-    .model-actions { inline-size: min(100%, 20rem); }
+    .model-actions { inline-size: min(100%, 26rem); }
+  }
+  @container (max-width: 27rem) {
+    .model-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .print-action { grid-column: 1 / -1; }
   }
   @media (max-width: 46rem) {
     .workspace { grid-template-columns: minmax(0, 1fr); }
