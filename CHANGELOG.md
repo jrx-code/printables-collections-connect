@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Split thumbnail lookups to stay within the Printables root field limit.
+
 ## 0.4.0
 
 - Save model projects in a personal JI Collections list.

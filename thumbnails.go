@@ -12,6 +12,7 @@ import (
 )
 
 const thumbnailBatchSize = 24
+const printablesThumbnailBatchSize = 12
 
 func (s *server) modelThumbnails(w http.ResponseWriter, r *http.Request, principal string) {
 	var request struct {
@@ -35,10 +36,16 @@ func (s *server) modelThumbnails(w http.ResponseWriter, r *http.Request, princip
 			ids = append(ids, id)
 		}
 	}
-	images, issue := s.printables.thumbnails(r.Context(), ids)
-	if issue != nil {
-		refuse(w, issue)
-		return
+	images := make(map[string]string, len(ids))
+	for batch := range slices.Chunk(ids, printablesThumbnailBatchSize) {
+		resolved, issue := s.printables.thumbnails(r.Context(), batch)
+		if issue != nil {
+			refuse(w, issue)
+			return
+		}
+		for id, thumbnail := range resolved {
+			images[id] = thumbnail
+		}
 	}
 	answer(w, http.StatusOK, images)
 }
