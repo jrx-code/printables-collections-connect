@@ -16,11 +16,15 @@ Each public collection import supports up to 250 models. You can also paste one 
 
 Model thumbnails come from Printables. A collection cover uses the first available thumbnail among its first three models. Thumbnails load as their rows approach the visible area.
 
+## Model details
+
+Select the model name or thumbnail to see its public description, author, license, and STL or 3MF files. Open Printables using the separate link. The last estimate shows its source file and the exact print settings used for that slice.
+
 ## Prepare a print
 
 Open a model in your collection and select **Prepare print**. Pick a model file, a tool with PLA or PETG and a 0.4 mm nozzle, the filament profile, build plate and print preset. The initial workflow supports one tool on the four-tool CORE One/+ INDX setup per print. If Printables requires a browser verification for the download, open **Files on Printables**, download the file, then choose the local STL or 3MF in the form. Geometry files are limited to 32 MiB.
 
-**Slice** creates a fresh project using the chosen local presets. Settings and toolpaths from the author's 3MF are discarded. The result shows the estimated print time and filament usage. **Print** requires a printer marked ready. **Add to queue** uses the official Print Queue extension. The temporary preview is available for two hours and until the module restarts. The project and G-code are written under `JI-Collections` in the configured storage.
+**Calculate estimate** creates a fresh project using the chosen local presets. Settings and toolpaths from the author's 3MF are discarded. The result shows the estimated print time and filament usage. **Print** requires a printer marked ready. **Add to queue** uses the official Print Queue extension. The temporary preview is available for two hours and until the module restarts. The project and G-code are written under `JI-Collections` in the configured storage.
 
 ### Connect administrator setup
 
@@ -44,8 +48,8 @@ Install Go 1.26.11, Node.js 22.13 or later and pnpm 11.3.0. `make check` runs Go
 On Linux, `make release-local` builds an unsigned archive for the current host and `make release` builds a six-platform test archive. To install on a dedicated test instance, use its own configuration and run the following command:
 
 ```sh
-prusa-connect module add github.com/jrx-code/printables-collections-connect@0.4.1 \
-  -from release/com.github.aux.jrx-code.printables-collections-connect-0.4.1-local.tar.gz \
+prusa-connect module add github.com/jrx-code/printables-collections-connect@0.5.0 \
+  -from release/com.github.aux.jrx-code.printables-collections-connect-0.5.0-local.tar.gz \
   -config /path/to/test-connect/config.yaml -approve
 ```
 
@@ -55,4 +59,4 @@ Install and enable Parts on the same test instance. Import demo links, save a mo
 
 Use the [Connect-specific publishing guide](https://plugin-marketplace.prusa3d.com/docs/connect/github-actions). The release workflow pins the official reusable builder. Manual runs use `dry-run` and upload nothing. A GitHub release invokes the publishing job.
 
-In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.4.1` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
+In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.5.0` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.

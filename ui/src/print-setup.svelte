@@ -1,10 +1,10 @@
 <script lang="ts">
   import { ApiError } from '@prusa/connect';
   import { onMount } from 'svelte';
-  import { collectionApi, message, type Model, type PrintOptions, type SliceJob } from './api';
+  import { collectionApi, estimateText, message, type PrintEstimate, type Model, type PrintOptions, type SliceJob } from './api';
   import { currentHost } from './host';
 
-  let { item }: {item: Model} = $props();
+  let { item, initialFile = '', onEstimate }: {item: Model; initialFile?: string; onEstimate?: (estimate: PrintEstimate) => void} = $props();
   const host = currentHost();
   const t = host.t;
   const lifetime = new AbortController();
@@ -28,6 +28,10 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   const target = $derived(options?.printers.find(p => p.id === device));
   const selected = $derived(target?.tools.find(t => t.number === tool));
+  const matchingEstimate = $derived(item.estimate && !upload && item.estimate.file === file &&
+    item.estimate.tool === tool && item.estimate.nozzle === selected?.nozzle &&
+    item.estimate.material === selected?.material.toUpperCase() && item.estimate.brand === brand &&
+    item.estimate.plate === plate && item.estimate.preset === preset ? item.estimate : undefined);
   const complete = $derived(job?.state === 'done');
   const swatch = $derived(/^#[0-9a-f]{6}([0-9a-f]{2})?$/iu.test(selected?.color ?? '') ? selected?.color : undefined);
   const working = $derived(busy || job?.state === 'queued' || job?.state === 'running');
@@ -41,7 +45,7 @@
       options = await api.printOptions(item.id);
       device = options.printers[0]?.id ?? '';
       tool = options.printers[0]?.tools.find(compatible)?.number ?? 0;
-      file = options.files[0]?.id ?? '';
+      file = options.files.find(candidate => candidate.id === initialFile)?.id ?? options.files[0]?.id ?? '';
       showUpload = options.files.length === 0;
     } catch (issue) {
       if (!signal.aborted) error = message(host, issue);
@@ -53,7 +57,9 @@
     timer = setTimeout(async () => {
       if (!job || signal.aborted || busy) { poll(); return; }
       try {
-        job = await api.printJob(job.id);
+        const result = await api.printJob(job.id);
+        if (job.state !== 'done' && result.estimate) onEstimate?.(result.estimate);
+        job = result;
         poll();
       } catch (issue) {
         if (!signal.aborted) error = message(host, issue);
@@ -83,7 +89,7 @@
       }
       job = await api.preparePrint(item.id, {
         device, file, tool, plate, preset, brand, material: selected.material.toUpperCase(),
-        ...(stored ? { upload: stored } : {}),
+        ...(stored ? { upload: stored, upload_name: upload?.name } : {}),
       });
       poll();
     } catch (issue) {
@@ -185,8 +191,11 @@
         </label>
       </div>
     {/if}
+    {#if matchingEstimate}
+      <p>{t('details.last_estimate')} · {estimateText(t, matchingEstimate)}</p>
+    {/if}
     <div class="actions">
-      <button class="primary" type="submit" disabled={working || !selected || !compatible(selected) || !(file || upload)}>{t('printing.slice')}</button>
+      <button class="primary" type="submit" disabled={working || !selected || !compatible(selected) || !(file || upload)}>{t('details.calculate')}</button>
       {#if !showUpload}<button type="button" disabled={working} onclick={() => showUpload = true}>{t('printing.local_file')}</button>{/if}
     </div>
   </form>

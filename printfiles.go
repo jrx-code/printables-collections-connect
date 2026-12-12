@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"time"
 )
@@ -28,29 +29,54 @@ func modelExtension(name string) string {
 	}
 }
 
-func (c printablesClient) files(ctx context.Context, id string) ([]printableFile, *refusal) {
+type modelDetails struct {
+	Name    string          `json:"name"`
+	Summary string          `json:"summary"`
+	Author  string          `json:"author"`
+	License string          `json:"license"`
+	Files   []printableFile `json:"files"`
+}
+
+func (c printablesClient) details(ctx context.Context, id string) (modelDetails, *refusal) {
 	var response struct {
 		Data struct {
 			Print *struct {
-				ID    string          `json:"id"`
-				Files []printableFile `json:"stls"`
+				ID      string          `json:"id"`
+				Name    string          `json:"name"`
+				Summary string          `json:"summary"`
+				Files   []printableFile `json:"stls"`
+				User    struct {
+					Name string `json:"publicUsername"`
+				} `json:"user"`
+				License struct {
+					Name string `json:"name"`
+				} `json:"license"`
 			} `json:"print"`
 		} `json:"data"`
 	}
-	const query = `query PrintFiles($id: ID!) { print(id: $id) { id stls { id name fileSize } } }`
+	const query = `query ModelDetails($id: ID!) {
+		print(id: $id) { id name summary user { publicUsername } license { name } stls { id name fileSize } }
+	}`
 	if issue := c.graphql(ctx, query, map[string]any{"id": id}, &response); issue != nil {
-		return nil, issue
+		return modelDetails{}, issue
 	}
-	if response.Data.Print == nil || response.Data.Print.ID != id {
-		return nil, problem(404, "printables_unavailable")
+	print := response.Data.Print
+	if print == nil || print.ID != id {
+		return modelDetails{}, problem(404, "printables_unavailable")
 	}
-	files := []printableFile{}
-	for _, file := range response.Data.Print.Files {
-		if modelID.MatchString(file.ID) && modelExtension(file.Name) != "" && file.Size > 0 && file.Size <= maxModelBytes {
-			files = append(files, file)
+	result := modelDetails{Name: print.Name, Summary: strings.TrimSpace(print.Summary),
+		Author: print.User.Name, License: print.License.Name, Files: []printableFile{}}
+	for _, file := range print.Files {
+		if modelID.MatchString(file.ID) && modelExtension(file.Name) != "" && file.Size > 0 {
+			result.Files = append(result.Files, file)
 		}
 	}
-	return files, nil
+	return result, nil
+}
+
+func (c printablesClient) files(ctx context.Context, id string) ([]printableFile, *refusal) {
+	details, issue := c.details(ctx, id)
+	return slices.DeleteFunc(details.Files, func(file printableFile) bool { return file.Size > maxModelBytes }), issue
 }
 
 func (c printablesClient) download(ctx context.Context, id string, file printableFile, dst *os.File) *refusal {

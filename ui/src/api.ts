@@ -5,6 +5,7 @@ export interface Model {
   id: string;
   url: string;
   title: string;
+  estimate?: PrintEstimate;
 }
 
 export interface Collection {
@@ -27,6 +28,11 @@ export interface PartLink {
 export type PartsLinks = Record<string, PartLink>;
 
 export interface ModelFile { id: string; name: string; fileSize: number }
+export interface ModelDetails { name: string; summary: string; author: string; license: string; files: ModelFile[] }
+export interface PrintEstimate {
+  file?: string; name?: string; seconds: number; grams: number; nozzle: number; tool: number;
+  material: string; brand: string; preset: string; plate: string; date: string;
+}
 export interface PrinterTool { number: number; nozzle: number; material: string; color?: string }
 export interface PrintTarget { id: string; name: string; tools: PrinterTool[] }
 export interface PrintOptions { files: ModelFile[]; printers: PrintTarget[]; storage: string }
@@ -36,6 +42,7 @@ export interface SliceJob {
   progress: number;
   ready: boolean;
   sent: boolean;
+  estimate?: PrintEstimate;
   result?: { storage: string; path: string; estimated_seconds?: number; filament_g?: number };
 }
 export interface PrintChoice {
@@ -47,6 +54,7 @@ export interface PrintChoice {
   preset: string;
   file: string;
   upload?: string;
+  upload_name?: string;
 }
 
 export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
@@ -61,6 +69,7 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
   return {
     previewCollection: (url: string) =>
       call<{name: string; url: string; models: string[]}>('preview-printables-collection', 'POST', '/collection-preview', { body: { url } }),
+    details: (id: string) => call<ModelDetails>('model-details', 'GET', '/models/{id}/details', { path: { id } }),
     printOptions: (id: string) => call<PrintOptions>('print-options', 'GET', '/models/{id}/print-options', { path: { id } }),
     preparePrint: (id: string, choice: PrintChoice) =>
       call<SliceJob>('prepare-print', 'POST', '/models/{id}/prepare-print', { path: { id }, body: choice }),
@@ -102,4 +111,17 @@ export const message = (host: ModuleHost, error: unknown) => {
     if (error.status === 401 || error.status === 403) return host.t('error.permission');
   }
   return host.t('error.general');
+};
+
+export const estimateText = (t: ModuleHost['t'], estimate: PrintEstimate) => {
+  const values = [];
+  if (estimate.seconds > 0) {
+    const mins = Math.ceil(estimate.seconds / 60);
+    values.push(mins < 60 ? t('details.minutes', { minutes: mins })
+      : t('details.hours', { hours: Math.floor(mins / 60), minutes: mins % 60 }));
+  }
+  if (estimate.grams > 0) values.push(t('details.weight', { grams: estimate.grams.toFixed(1), material: estimate.material }));
+  return [...values, t('details.tool', { tool: estimate.tool, nozzle: estimate.nozzle }),
+    estimate.preset === 'hq' ? 'Super HQ' : 'Draft', estimate.brand === 'prusament' ? 'Prusament' : t('printing.generic'),
+    estimate.plate === 'cryogrip' ? 'CryoGrip' : t('printing.standard')].join(' · ');
 };

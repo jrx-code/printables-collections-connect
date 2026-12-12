@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.4.1"
+    "version": "0.5.0"
   },
   "paths": {
     "/library": {
@@ -437,6 +437,10 @@
                   },
                   "upload": {
                     "type": "string"
+                  },
+                  "upload_name": {
+                    "type": "string",
+                    "maxLength": 250
                   }
                 },
                 "required": [
@@ -645,6 +649,45 @@
           }
         }
       }
+    },
+    "/models/{id}/details": {
+      "get": {
+        "operationId": "model-details",
+        "summary": "Read model details",
+        "description": "Read the public Printables description, author, license and STL or 3MF files for a model in the personal catalogue.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Model details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -666,6 +709,10 @@
           },
           "title": {
             "type": "string"
+          },
+          "estimate": {
+            "type": "object",
+            "description": "Latest observed successful slice estimate and the settings it used."
           }
         }
       },

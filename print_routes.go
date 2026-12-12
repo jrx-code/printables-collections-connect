@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"log"
 	"net/http"
 	"os"
 	"path"
@@ -185,7 +186,19 @@ func (s *server) preparePrint(w http.ResponseWriter, r *http.Request, owner stri
 		refuse(w, problem(502, "slicing_failed"))
 		return
 	}
-	p.remember(job, printDraft{owner: owner, choice: input, tool: tool, created: time.Now(), output: output})
+	filename := selected.Name
+	if input.Upload != "" {
+		input.File = ""
+		filename = path.Base(input.UploadName)
+		if filename == "." || modelExtension(filename) != ext || strings.ContainsAny(filename, "\\") {
+			filename = ""
+		}
+	}
+	if len(filename) > 250 {
+		filename = ""
+	}
+	p.remember(job, printDraft{owner: owner, model: item.ID, filename: filename,
+		choice: input, tool: tool, created: time.Now(), output: output})
 	answer(w, http.StatusAccepted, job)
 }
 
@@ -238,6 +251,22 @@ func (s *server) printJob(w http.ResponseWriter, r *http.Request, owner string) 
 		refuse(w, issue)
 		return
 	}
+	done := job.State == "done" && job.Result != nil &&
+		validPrintOutput(draft.output, job.Result.Path) && job.Result.Storage == p.settings.Storage
+	if done && (job.Result.Seconds > 0 || job.Result.Grams > 0) {
+		in := draft.choice
+		job.Estimate = &printEstimate{File: in.File, Name: draft.filename, Seconds: job.Result.Seconds,
+			Grams: job.Result.Grams, Nozzle: draft.tool.Nozzle, Tool: in.Tool, Material: in.Material,
+			Brand: in.Brand, Preset: in.Preset, Plate: in.Plate, Date: draft.created}
+		if !draft.estimated {
+			if err := s.store.recordEstimate(owner, draft.model, *job.Estimate); err != nil {
+				log.Printf("could not save print estimate: %T", err)
+			} else {
+				draft.estimated = true
+				p.drafts[id] = draft
+			}
+		}
+	}
 	d, live, toolIssue := p.validateTool(r.Context(), owner, draft.choice)
 	job.Ready = toolIssue == nil && d.Ready && slices.Contains(d.Accepts, "core.command.start_print")
 	job.Sent = draft.sent
@@ -249,7 +278,7 @@ func (s *server) printJob(w http.ResponseWriter, r *http.Request, owner string) 
 		refuse(w, problem(409, "tool_changed"))
 		return
 	}
-	if job.State != "done" || job.Result == nil || !validPrintOutput(draft.output, job.Result.Path) || job.Result.Storage != p.settings.Storage {
+	if !done {
 		refuse(w, problem(409, "slicing_failed"))
 		return
 	}

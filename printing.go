@@ -52,14 +52,15 @@ type printTarget struct {
 }
 
 type printInput struct {
-	Device   string `json:"device"`
-	Tool     int    `json:"tool"`
-	Material string `json:"material"`
-	Brand    string `json:"brand"`
-	Preset   string `json:"preset"`
-	Plate    string `json:"plate"`
-	File     string `json:"file"`
-	Upload   string `json:"upload,omitempty"`
+	Device     string `json:"device"`
+	Tool       int    `json:"tool"`
+	Material   string `json:"material"`
+	Brand      string `json:"brand"`
+	Preset     string `json:"preset"`
+	Plate      string `json:"plate"`
+	File       string `json:"file"`
+	Upload     string `json:"upload,omitempty"`
+	UploadName string `json:"upload_name,omitempty"`
 }
 
 type slicedFile struct {
@@ -69,22 +70,40 @@ type slicedFile struct {
 	Grams   float64 `json:"filament_g,omitempty"`
 }
 
+type printEstimate struct {
+	File     string    `json:"file,omitempty"`
+	Name     string    `json:"name,omitempty"`
+	Seconds  int       `json:"seconds"`
+	Grams    float64   `json:"grams"`
+	Nozzle   float64   `json:"nozzle"`
+	Tool     int       `json:"tool"`
+	Material string    `json:"material"`
+	Brand    string    `json:"brand"`
+	Preset   string    `json:"preset"`
+	Plate    string    `json:"plate"`
+	Date     time.Time `json:"date"`
+}
+
 type sliceState struct {
-	ID       string      `json:"id"`
-	State    string      `json:"state"`
-	Progress int         `json:"progress"`
-	Result   *slicedFile `json:"result,omitempty"`
-	Ready    bool        `json:"ready"`
-	Sent     bool        `json:"sent"`
+	Estimate *printEstimate `json:"estimate,omitempty"`
+	ID       string         `json:"id"`
+	State    string         `json:"state"`
+	Progress int            `json:"progress"`
+	Result   *slicedFile    `json:"result,omitempty"`
+	Ready    bool           `json:"ready"`
+	Sent     bool           `json:"sent"`
 }
 
 type printDraft struct {
-	owner   string
-	choice  printInput
-	tool    printerTool
-	created time.Time
-	output  string
-	sent    bool
+	model     string
+	filename  string
+	estimated bool
+	owner     string
+	choice    printInput
+	tool      printerTool
+	created   time.Time
+	output    string
+	sent      bool
 }
 
 func (p *printService) configured() bool {

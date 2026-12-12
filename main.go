@@ -20,7 +20,7 @@ import (
 
 const (
 	moduleName = "printables-collections"
-	version    = extension.Version("0.4.1")
+	version    = extension.Version("0.5.0")
 )
 
 //go:embed openapi.json

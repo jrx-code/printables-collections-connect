@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { collectionApi, message, partsHref } from './api';
-  import type { Library, PartsLinks } from './api';
+  import type { Library, PartsLinks, PrintEstimate } from './api';
   import { currentHost } from './host';
+  import ModelDetails from './model-details.svelte';
   import PrintSetup from './print-setup.svelte';
   import PrintablesImport from './printables-import.svelte';
 
@@ -30,7 +31,9 @@
   let showImport = $state(false);
   let loading = $state(true);
   let working = $state(false);
+  let detailModel = $state('');
   let printModel = $state('');
+  let printFile = $state('');
   let saving = $state('');
   let savingProject = $state('');
   let saved = $state('');
@@ -115,7 +118,9 @@
     selected = collection;
     showProjects = projects;
     query = '';
+    detailModel = '';
     printModel = '';
+    printFile = '';
     actionError = '';
     saved = '';
   };
@@ -189,6 +194,25 @@
       if (!signal.aborted) actionError = message(host, error);
     } finally {
       savingProject = '';
+    }
+  };
+
+  const toggleDetails = (id: string) => {
+    detailModel = detailModel === id ? '' : id;
+    printModel = '';
+    printFile = '';
+  };
+
+  const prepareModel = (id: string, file = '') => {
+    detailModel = id;
+    printModel = id;
+    printFile = file;
+  };
+
+  const holdEstimate = (id: string, estimate: PrintEstimate) => {
+    const item = library.models[id];
+    if (item && (!item.estimate || item.estimate.date < estimate.date)) {
+      library = { ...library, models: { ...library.models, [id]: { ...item, estimate } } };
     }
   };
 
@@ -306,20 +330,20 @@
                   {@const linked = partLinks[id]}
                   {#if item}
                     <li>
-                      <div class="model-identity">
+                      <button class="model-identity" type="button" aria-expanded={detailModel === id} onclick={() => toggleDetails(id)}>
                         <span class="preview model-cover" use:watchThumbnail={[id]}>
                           {#if thumbnails[id]}
                             <img src={thumbnails[id]} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={hideThumbnail} />
                           {/if}
                         </span>
-                        <div class="model-text">
-                          <a class="model-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title || t('model_number', { id })}</a>
+                        <span class="model-text">
+                          <span class="model-title">{item.title || t('model_number', { id })}</span>
                           {#if item.title}<span class="meta">{t('model_number', { id })}</span>{/if}
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                       <div class="model-actions">
                         <button class="secondary print-action" type="button" aria-expanded={printModel === id}
-                          onclick={() => printModel = printModel === id ? '' : id}>{t('printing.open')}</button>
+                          onclick={() => printModel === id ? (printModel = '') : prepareModel(id)}>{t('printing.open')}</button>
                         <button class="secondary" type="button" disabled={!!savingProject || working || savedProjects.includes(id)}
                           onclick={() => saveProject(id)}>{t(savedProjects.includes(id) ? 'projects.saved' : 'projects.save')}</button>
                         {#if linked}
@@ -331,8 +355,15 @@
                         {/if}
                       </div>
                     </li>
-                    {#if printModel === id}
-                      <li class="print-panel"><PrintSetup {item} /></li>
+                    {#if detailModel === id}
+                      <li class="print-panel">
+                        <ModelDetails {item} thumbnail={thumbnails[id]} onPrepare={(file) => prepareModel(id, file)} />
+                        {#if printModel === id}
+                          {#key printFile}
+                            <PrintSetup {item} initialFile={printFile} onEstimate={(estimate) => holdEstimate(id, estimate)} />
+                          {/key}
+                        {/if}
+                      </li>
                     {/if}
                   {/if}
                 {/each}
@@ -399,6 +430,7 @@
   }
   .models li:last-child { padding-block-end: 0; }
   .collection-label, .model-identity { display: flex; align-items: center; gap: .65rem; min-inline-size: 0; }
+  .model-identity { text-align: start; color: inherit; background: transparent; padding: 0; border: 0; }
   .preview { flex-shrink: 0; display: block; overflow: hidden; border-radius: .35rem; background: var(--muted); aspect-ratio: 4 / 3; }
   .cover { inline-size: 2.5rem; }
   .model-cover { inline-size: 4rem; }

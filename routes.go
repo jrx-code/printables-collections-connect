@@ -37,6 +37,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /models/{id}/save", asPrincipal(s.saveProject))
 	mux.HandleFunc("GET /parts-links", asPrincipal(s.getPartsLinks))
 	mux.HandleFunc("POST /models/{id}/part", asPrincipal(s.savePart))
+	mux.HandleFunc("GET /models/{id}/details", asPrincipal(s.modelDetails))
 	mux.HandleFunc("GET /models/{id}/print-options", asPrincipal(s.printOptions))
 	mux.HandleFunc("POST /models/{id}/prepare-print", asPrincipal(s.preparePrint))
 	mux.HandleFunc("GET /print-jobs/{job}", asPrincipal(s.printJob))
@@ -105,6 +106,19 @@ func (s *server) importLinks(w http.ResponseWriter, r *http.Request, principal s
 		return
 	}
 	answer(w, http.StatusOK, lib)
+}
+
+func (s *server) modelDetails(w http.ResponseWriter, r *http.Request, principal string) {
+	item, ok := s.printModel(w, r, principal)
+	if !ok {
+		return
+	}
+	details, issue := s.printables.details(r.Context(), item.ID)
+	if issue != nil {
+		refuse(w, issue)
+		return
+	}
+	answer(w, http.StatusOK, details)
 }
 
 func (s *server) saveProject(w http.ResponseWriter, r *http.Request, principal string) {

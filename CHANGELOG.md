@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Expand model details in Connect with a separate Printables link and a file picker.
+- Keep the latest slice estimate with the file and print settings.
+
 ## 0.4.1
 
 - Split thumbnail lookups to stay within the Printables root field limit.

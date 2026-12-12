@@ -154,7 +154,7 @@ func TestPublishedOpenAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(fragment.Paths(), []string{"/collection-preview", "/imports", "/library", "/models/{id}/part", "/models/{id}/prepare-print", "/models/{id}/print-options", "/models/{id}/save", "/parts-links", "/print-jobs/{job}", "/thumbnails"}) {
+	if !slices.Equal(fragment.Paths(), []string{"/collection-preview", "/imports", "/library", "/models/{id}/details", "/models/{id}/part", "/models/{id}/prepare-print", "/models/{id}/print-options", "/models/{id}/save", "/parts-links", "/print-jobs/{job}", "/thumbnails"}) {
 		t.Fatalf("unexpected API paths: %v", fragment.Paths())
 	}
 }

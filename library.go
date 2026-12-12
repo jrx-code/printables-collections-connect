@@ -23,7 +23,7 @@ const (
 	maxLinks       = 250
 	maxSaved       = 250
 	maxURLBytes    = 384
-	maxLibrarySize = 1 << 20
+	maxLibrarySize = 2 << 20
 )
 
 var collectionPath = regexp.MustCompile(`^/@([A-Za-z0-9._-]{1,120})/collections/([1-9][0-9]{0,15})/?$`)
@@ -31,9 +31,10 @@ var collectionPath = regexp.MustCompile(`^/@([A-Za-z0-9._-]{1,120})/collections/
 var modelPath = regexp.MustCompile(`^/model/([1-9][0-9]{0,15})(?:-([A-Za-z0-9-]+))?(?:/(?:files|comments|makes|remixes|collections|reviews))?/?$`)
 
 type model struct {
-	ID    string `json:"id"`
-	URL   string `json:"url"`
-	Title string `json:"title"`
+	ID       string         `json:"id"`
+	URL      string         `json:"url"`
+	Title    string         `json:"title"`
+	Estimate *printEstimate `json:"estimate,omitempty"`
 }
 
 type collection struct {
@@ -164,8 +165,11 @@ func (l *library) importModels(draft importDraft, models []model) *refusal {
 			members[item.ID] = true
 		}
 		old, held := l.Models[item.ID]
-		if !held || (old.Title == "" && item.Title != "") {
+		if !held {
 			l.Models[item.ID] = item
+		} else if old.Title == "" && item.Title != "" {
+			old.Title = item.Title
+			l.Models[item.ID] = old
 		}
 	}
 	used := make(map[string]model, len(l.Models))
@@ -236,6 +240,22 @@ func (s *libraryStore) saveProject(principal, id string) (library, *refusal, err
 	}
 	lib.Saved = append(lib.Saved, id)
 	return lib, nil, s.save(principal, lib)
+}
+
+func (s *libraryStore) recordEstimate(principal, id string, estimate printEstimate) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	lib, err := s.load(principal)
+	if err != nil {
+		return err
+	}
+	item, found := lib.Models[id]
+	if !found || (item.Estimate != nil && !estimate.Date.After(item.Estimate.Date)) {
+		return nil
+	}
+	item.Estimate = &estimate
+	lib.Models[id] = item
+	return s.save(principal, lib)
 }
 
 func (s *libraryStore) filename(principal string) string {
