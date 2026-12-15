@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"regexp"
@@ -143,11 +142,11 @@ func (c printablesClient) preview(ctx context.Context, rawURL string) (collectio
 				return collectionPreview{}, problem(409, "printables_limit")
 			}
 			models[row.Print.ID] = true
-			link := fmt.Sprintf("https://www.printables.com/model/%s", row.Print.ID)
+			slug := ""
 			if modelSlug.MatchString(row.Print.Slug) {
-				link += "-" + row.Print.Slug
+				slug = row.Print.Slug
 			}
-			preview.Models = append(preview.Models, link)
+			preview.Models = append(preview.Models, modelLink(row.Print.ID, slug))
 		}
 		cursor = result.Data.Models.Cursor
 		if cursor == "" {

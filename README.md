@@ -38,7 +38,7 @@ Open a model in your collection and select **Prepare print**. Pick a model file,
 - Prusa Connect Local `0.1.0-beta.3` or later, with Connect UI library `>=0.1.0 <1.0.0`.
 - Parts is optional for managing collections and required to save or open references in Parts. Enable Parts and approve the declared module call when installing this extension.
 - The extension stores each Connect principal's catalogue in the data directory granted by Connect. Parts requests run as the signed-in person and follow Parts permissions. Saving an entry makes it available under the instance's existing Parts access controls.
-- Public lookups send collection, model and file identifiers to Printables. Print preparation uses the signed-in person’s storage and printer permissions.
+- Public lookups send collection, model and file identifiers to Printables. Print preparation uses the signed-in person’s storage and printer permissions. The downloaded model and PrusaSlicer's working files stay in a `scratch` folder inside the data directory and are removed after each preparation.
 - A catalogue supports up to 100 collections and 2,000 memberships. Removing a model from a collection leaves any Parts entry intact.
 
 ## Build and test
@@ -48,8 +48,8 @@ Install Go 1.26.11, Node.js 22.13 or later and pnpm 11.3.0. `make check` runs Go
 On Linux, `make release-local` builds an unsigned archive for the current host and `make release` builds a six-platform test archive. To install on a dedicated test instance, use its own configuration and run the following command:
 
 ```sh
-prusa-connect module add github.com/jrx-code/printables-collections-connect@0.5.0 \
-  -from release/com.github.aux.jrx-code.printables-collections-connect-0.5.0-local.tar.gz \
+prusa-connect module add github.com/jrx-code/printables-collections-connect@0.5.1 \
+  -from release/com.github.aux.jrx-code.printables-collections-connect-0.5.1-local.tar.gz \
   -config /path/to/test-connect/config.yaml -approve
 ```
 
@@ -59,4 +59,4 @@ Install and enable Parts on the same test instance. Import demo links, save a mo
 
 Use the [Connect-specific publishing guide](https://plugin-marketplace.prusa3d.com/docs/connect/github-actions). The release workflow pins the official reusable builder. Manual runs use `dry-run` and upload nothing. A GitHub release invokes the publishing job.
 
-In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.5.0` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
+In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.5.1` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.

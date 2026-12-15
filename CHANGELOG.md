@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Keep the downloaded model and PrusaSlicer's working files in the module data directory instead of the system temp folder.
+- Remove the unused `permissions` block from the manifest.
+- Build Printables model links outside the network client.
+
 ## 0.5.0
 
 - Expand model details in Connect with a separate Printables link and a file picker.

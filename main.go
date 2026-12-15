@@ -20,7 +20,7 @@ import (
 
 const (
 	moduleName = "printables-collections"
-	version    = extension.Version("0.5.0")
+	version    = extension.Version("0.5.1")
 )
 
 //go:embed openapi.json
@@ -54,7 +54,12 @@ func run(ctx context.Context) error {
 				(settings.Profiles != "" && !filepath.IsAbs(settings.Profiles)) {
 				return errors.New("slicer and profiles require absolute paths")
 			}
+			scratch, err := prepareScratch(grants.Data)
+			if err != nil {
+				return err
+			}
 			printing.settings = settings
+			printing.scratch = scratch
 			store.setDirectory(grants.Data)
 			return nil
 		}),
