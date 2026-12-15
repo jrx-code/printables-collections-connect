@@ -121,7 +121,7 @@ func (s *server) preparePrint(w http.ResponseWriter, r *http.Request, owner stri
 	var nonce [16]byte
 	rand.Read(nonce[:])
 	id := hex.EncodeToString(nonce[:])
-	work, err := os.MkdirTemp("", "ji-collection-")
+	work, err := p.scratchDir()
 	if err != nil {
 		failStore(w, err)
 		return

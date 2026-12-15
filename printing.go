@@ -30,6 +30,7 @@ var printID = regexp.MustCompile(`^[a-f0-9]{32}$`)
 
 type printService struct {
 	settings printSettings
+	scratch  string
 	routes   partsCaller
 	devices  *deviceapi.Client
 	files    *storageapi.Client

@@ -75,11 +75,20 @@ func parseModel(value string) (model, bool) {
 	}
 	id, slug := match[1], match[2]
 	title := strings.Join(strings.Fields(strings.ReplaceAll(slug, "-", " ")), " ")
-	item := model{ID: id, URL: "https://www.printables.com/model/" + id, Title: title}
+	item := model{ID: id, URL: modelLink(id, ""), Title: title}
 	if item.Title != "" {
 		item.Title = partTitle(item)
 	}
 	return item, true
+}
+
+// modelLink is the public page of a model, kept for display and for parseModel.
+func modelLink(id, slug string) string {
+	link := "https://www.printables.com/model/" + id
+	if slug != "" {
+		link += "-" + slug
+	}
+	return link
 }
 
 // collectionSource returns a canonical Printables URL and its global collection ID.
