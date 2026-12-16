@@ -3,7 +3,7 @@ title: JI-Collections
 summary: Organise imported Printables model links into collections and keep selected projects in JI Collections or Parts.
 codeowner: JI ENGINEERING
 kind: sink
-version: 0.5.2
+version: 0.6.0
 license: MIT
 contract_major: 1
 openapi: openapi.json
@@ -35,12 +35,12 @@ egress:
   - host: api.printables.com
     ports: [443]
     from: process
-    why: Looks up public collections and requests selected public geometry files.
-    sends: Collection, model and file identifiers and pagination cursors.
+    why: Looks up public profiles and collections and requests selected public geometry files.
+    sends: Profile handles, user, collection, model and file identifiers and pagination cursors.
   - host: media.printables.com
     ports: [443]
     from: ui
-    why: Shows public thumbnails for models and collection covers.
+    why: Shows public avatars and thumbnails for models and collection covers.
     sends: An image request without a referrer.
   - host: files.printables.com
     ports: [443]

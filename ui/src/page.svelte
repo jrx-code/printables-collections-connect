@@ -26,6 +26,7 @@
   let name = $state('');
   let links = $state('');
   let source = $state('');
+  let profileOpen = $state(false);
   let readingCollection = $state(false);
   let replace = $state(false);
   let showImport = $state(false);
@@ -145,7 +146,7 @@
 
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
-    if (working || readingCollection || savingProject) return;
+    if (profileOpen || working || readingCollection || savingProject) return;
     working = true;
     formError = '';
     try {
@@ -244,10 +245,14 @@
         <div class="section-heading">
           <h2>{t('import_links')}</h2>
           {#if library.collections.length}
-            <button type="button" class="quiet" disabled={working} onclick={() => (showImport = false)}>{t('cancel')}</button>
+            <button type="button" class="quiet" disabled={working || readingCollection} onclick={() => (showImport = false)}>{t('cancel')}</button>
           {/if}
         </div>
-        <PrintablesImport {source} onCollection={loadSource} onReading={(value) => (readingCollection = value)} />
+        <PrintablesImport {source} {library} bind:profileOpen onLibrary={(next) => {
+          library = next;
+          if (!selected) select(next.collections[0]?.name ?? '');
+        }} onCollection={loadSource} onReading={(value) => (readingCollection = value)} />
+        {#if !profileOpen}
         <label for="collection-name">{t('collection_name')}</label>
         <input id="collection-name" bind:value={name} maxlength="100" required disabled={working} />
         <label for="model-links">{t('model_links')}</label>
@@ -264,6 +269,7 @@
         <button type="submit" class="primary" disabled={working || readingCollection || !!saving}>
           {working ? t('importing') : source ? t('printables.save') : t('import_links')}
         </button>
+        {/if}
       </form>
     {/if}
 

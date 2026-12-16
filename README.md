@@ -4,11 +4,21 @@ Keep personal collections of Printables model links in Prusa Connect Local. Sele
 
 The interface is available in English, Polish, Czech and German. It follows the language selected in Connect.
 
+## Import public collections from a profile
+
+Open **Import links** and enter a Printables profile URL, an exact @handle or a numeric user ID. Select **Load**. Only public collections belonging to that account appear. Search requires an exact match among the first 50 results. Use the numeric ID if the handle is missing from those results.
+
+New collections are selected by default. Choose all, new only, or clear the selection and pick individual rows. Each imported collection keeps its source. Importing it again adds missing memberships while retaining local names, links, saved projects and estimates. Separate collections can share a model. A different collection with the same name receives a suffix.
+
+Public profiles are fetched anonymously. The profile list comes from userCollections and each selected collection is read in pages of 50. No model files are downloaded on import. The library holds 100 collections and 2,000 memberships in total. The counter counts a shared model once per collection. Select a smaller batch if the estimate exceeds available space. Actual limits are checked again before each write.
+
+Stop after a collection and resume in the same view. A failed transfer pauses the queue. Resume rereads the library and retries the interrupted collection. After leaving the page, reopen the profile and select new collections to continue. Earlier successful writes remain in your personal library.
+
 ## Import a collection
 
-Paste the URL of a public Printables collection and select **Load collection data**. The module fills in the name and model links for review. Select **Save collection** to keep it. The direct lookup uses Printables' unauthenticated GraphQL endpoint, which has no published API stability guarantee.
+Paste the URL of a public Printables collection and select **Load**. The module fills in the name and model links for review. Select **Save collection** to keep it. The direct lookup uses Printables' unauthenticated GraphQL endpoint, which has no published API stability guarantee.
 
-Each public collection import supports up to 250 models. You can also paste one HTTPS Printables model URL per line. A second import from the same source updates the linked collection. Choose **Save in Parts** to create a reference or **Open in Parts** to add files and versions there.
+The individual collection editor supports up to 250 models. You can also paste one HTTPS Printables model URL per line. A second import from the same source updates the linked collection. Choose **Save in Parts** to create a reference or **Open in Parts** to add files and versions there.
 
 ## Saved projects and thumbnails
 
@@ -48,8 +58,8 @@ Install Go 1.26.11, Node.js 22.13 or later and pnpm 11.3.0. `make check` runs Go
 On Linux, `make release-local` builds an unsigned archive for the current host and `make release` builds a six-platform test archive. To install on a dedicated test instance, use its own configuration and run the following command:
 
 ```sh
-prusa-connect module add github.com/jrx-code/printables-collections-connect@0.5.2 \
-  -from release/com.github.aux.jrx-code.printables-collections-connect-0.5.2-local.tar.gz \
+prusa-connect module add github.com/jrx-code/printables-collections-connect@0.6.0 \
+  -from release/com.github.aux.jrx-code.printables-collections-connect-0.6.0-local.tar.gz \
   -config /path/to/test-connect/config.yaml -approve
 ```
 
@@ -59,7 +69,7 @@ Install and enable Parts on the same test instance. Import demo links, save a mo
 
 Use the [Connect-specific publishing guide](https://plugin-marketplace.prusa3d.com/docs/connect/github-actions). The release workflow pins the official reusable builder. Manual runs use `dry-run` and upload nothing. A GitHub release invokes the publishing job.
 
-In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.5.2` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
+In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.6.0` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
 
 ## Marketplace artwork
 

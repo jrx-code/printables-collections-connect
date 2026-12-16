@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "JI-Collections",
-    "version": "0.5.2"
+    "version": "0.6.0"
   },
   "paths": {
     "/library": {
@@ -687,6 +687,131 @@
             }
           }
         }
+      }
+    },
+    "/profile-preview": {
+      "post": {
+        "operationId": "profile-preview",
+        "summary": "List public collections on a Printables profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "profile"
+                ],
+                "properties": {
+                  "profile": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List public collections on a Printables profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "handle",
+                    "avatar",
+                    "collections"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": "string"
+                    },
+                    "avatar": {
+                      "type": "string"
+                    },
+                    "collections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "count",
+                          "image"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "image": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Looks up the exact public account and lists its public collections without storing any changes."
+      }
+    },
+    "/profile-import": {
+      "post": {
+        "operationId": "profile-import",
+        "summary": "Merge one public collection from the selected profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "handle",
+                  "id"
+                ],
+                "properties": {
+                  "handle": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Merge one public collection from the selected profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads the selected collection in pages, checks ownership and merges links into the current library without replacing existing entries."
       }
     }
   },

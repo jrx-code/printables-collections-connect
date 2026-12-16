@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Preview public Printables profiles by link, exact handle or user ID. Select all, new or individual collections.
+- Import large collections in pages, stop between collections and resume after an interruption.
+- Preserve local names and links, share model records across collections and show available capacity.
+- Add profile import in English, Czech, German and Polish using the existing Printables hosts.
+
 ## 0.5.2
 
 - Supply dedicated Marketplace cover art with this release.

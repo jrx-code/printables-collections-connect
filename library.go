@@ -325,3 +325,7 @@ func partTitle(item model) string {
 	}
 	return strings.TrimSpace(item.Title)
 }
+
+func profileSource(handle, id string) string {
+	return "https://www.printables.com/@" + handle + "/collections/" + id
+}

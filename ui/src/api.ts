@@ -14,6 +14,9 @@ export interface Collection {
   source?: string;
 }
 
+export interface ProfileRow { id: string; name: string; count: number; image: string }
+export interface Profile { id: string; name: string; handle: string; avatar: string; collections: ProfileRow[] }
+
 export interface Library {
   saved?: string[];
   collections: Collection[];
@@ -67,6 +70,8 @@ export const collectionApi = (host: ModuleHost, signal: AbortSignal) => {
     }, request, signal);
 
   return {
+    profile: (profile: string) => call<Profile>('profile-preview', 'POST', '/profile-preview', { body: { profile } }),
+    merge: (handle: string, id: string) => call<Library>('profile-import', 'POST', '/profile-import', { body: { handle, id } }),
     previewCollection: (url: string) =>
       call<{name: string; url: string; models: string[]}>('preview-printables-collection', 'POST', '/collection-preview', { body: { url } }),
     details: (id: string) => call<ModelDetails>('model-details', 'GET', '/models/{id}/details', { path: { id } }),
@@ -98,7 +103,7 @@ const codes = new Set([
   'DUPLICATE_PARTS', 'SAVED_LIMIT', 'MODEL_MISSING', 'INVALID_SOURCE', 'COLLECTION_NAME_TAKEN',
   'DOWNLOAD_IN_BROWSER', 'SLICING_UNAVAILABLE', 'SLICING_FAILED', 'SLICING_BUSY',
   'INVALID_MODEL_FILE', 'PROJECT_FAILED', 'TOOL_CHANGED', 'PRINT_JOB_EXPIRED',
-  'PRINTER_NOT_READY', 'PRINT_NOT_SENT', 'PERMISSION', 'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT',
+  'PRINTER_NOT_READY', 'PRINT_NOT_SENT', 'PERMISSION', 'PRINTABLES_FAILED', 'PRINTABLES_UNAVAILABLE', 'PRINTABLES_LIMIT', 'INVALID_PROFILE', 'PROFILE_MISSING',
 ]);
 
 export const message = (host: ModuleHost, error: unknown) => {

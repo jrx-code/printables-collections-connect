@@ -1,11 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { collectionApi, message } from './api';
+  import type { Profile, Library } from './api';
+  import ProfileImport from './profile-import.svelte';
   import { currentHost } from './host';
 
   type SourceModels = { name: string; url: string; models: string[] };
-  let { source = '', onCollection, onReading }: {
+  let { source = '', onCollection, onReading, library, onLibrary, profileOpen = $bindable(false) }: {
     source?: string;
+    library: Library;
+    onLibrary: (next: Library) => void;
+    profileOpen: boolean;
     onCollection: (collection: SourceModels) => void;
     onReading: (value: boolean) => void;
   } = $props();
@@ -16,17 +21,26 @@
   const api = collectionApi(host, signal);
   let input = $state<string>();
   const from = $derived(input ?? source);
+  let profile = $state.raw<Profile>();
+  let running = $state(false);
   let loading = $state(false);
   let error = $state('');
   let count = $state<number | undefined>();
 
   async function preview() {
     if (loading || !from.trim()) return;
+    profile = undefined;
+    profileOpen = false;
     error = '';
     count = undefined;
     loading = true;
     onReading(true);
     try {
+      if (!/\/collections\/\d+/u.test(from)) {
+        profile = await api.profile(from.trim());
+        profileOpen = true;
+        return;
+      }
       const result = await api.previewCollection(from.trim());
       onCollection(result);
       count = result.models.length;
@@ -38,19 +52,28 @@
     }
   }
 
-  onMount(() => () => lifetime.abort());
+  onMount(() => () => {
+    lifetime.abort();
+    profileOpen = false;
+    onReading(false);
+  });
 </script>
 
 <section class="printables">
   <h3>{t('printables.title')}</h3>
   <label for="printables-collection-url">{t('printables.url')}</label>
   <div class="row">
-    <input id="printables-collection-url" type="text" inputmode="url" placeholder="https://www.printables.com/@…/collections/123" value={from} oninput={(event) => (input = event.currentTarget.value)} disabled={loading} />
-    <button class="fetch" type="button" onclick={preview} disabled={!from.trim() || loading}>{t('printables.read_url')}</button>
+    <input id="printables-collection-url" type="text" inputmode="url" placeholder="https://www.printables.com/@…" value={from} oninput={(event) => (input = event.currentTarget.value)} disabled={loading || running} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void preview(); } }} />
+    <button class="fetch" type="button" onclick={preview} disabled={!from.trim() || loading || running}>{t('printables.read_url')}</button>
   </div>
   {#if loading}<p role="status">{t('printables.loading')}</p>{/if}
   {#if count !== undefined}<p role="status">{t('printables.loaded', { count })}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if profile}
+    <ProfileImport {profile} {library} {onLibrary} {signal}
+      busy={(value) => { running = value; onReading(value); }}
+      close={() => { profile = undefined; profileOpen = false; }} />
+  {/if}
 </section>
 
 <style>
