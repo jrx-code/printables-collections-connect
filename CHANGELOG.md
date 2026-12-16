@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Keep profile and single collection forms within narrow Connect mobile layouts.
+
 ## 0.6.0
 
 - Preview public Printables profiles by link, exact handle or user ID. Select all, new or individual collections.

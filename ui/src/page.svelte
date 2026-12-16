@@ -395,7 +395,8 @@
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; min-inline-size: 0; padding: 1rem; }
   .import, .listing, .shelves { display: grid; gap: .75rem; }
   .listing { container-type: inline-size; }
-  .import { max-inline-size: 45rem; }
+  .import { max-inline-size: 45rem; grid-template-columns: minmax(0, 1fr); }
+  .import > * { min-inline-size: 0; overflow-wrap: anywhere; }
   .import button[type='submit'] { justify-self: start; }
   ul { margin: 0; padding: 0; list-style: none; }
   button, .secondary { cursor: pointer; font: inherit; font-size: .875rem; }

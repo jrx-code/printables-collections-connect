@@ -58,8 +58,8 @@ Install Go 1.26.11, Node.js 22.13 or later and pnpm 11.3.0. `make check` runs Go
 On Linux, `make release-local` builds an unsigned archive for the current host and `make release` builds a six-platform test archive. To install on a dedicated test instance, use its own configuration and run the following command:
 
 ```sh
-prusa-connect module add github.com/jrx-code/printables-collections-connect@0.6.0 \
-  -from release/com.github.aux.jrx-code.printables-collections-connect-0.6.0-local.tar.gz \
+prusa-connect module add github.com/jrx-code/printables-collections-connect@0.6.1 \
+  -from release/com.github.aux.jrx-code.printables-collections-connect-0.6.1-local.tar.gz \
   -config /path/to/test-connect/config.yaml -approve
 ```
 
@@ -69,7 +69,7 @@ Install and enable Parts on the same test instance. Import demo links, save a mo
 
 Use the [Connect-specific publishing guide](https://plugin-marketplace.prusa3d.com/docs/connect/github-actions). The release workflow pins the official reusable builder. Manual runs use `dry-run` and upload nothing. A GitHub release invokes the publishing job.
 
-In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.6.0` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
+In the Marketplace author console, register the author signing key's public half and add a trusted publisher for extension ID `com.github.aux.jrx-code.printables-collections-connect`, repository `jrx-code/printables-collections-connect`, workflow `release.yml` and environment `release`. Put the private key in that GitHub environment as `PRUSA_CONNECT_EXTENSION_SIGNING_KEY`. The public GitHub repository is needed for provenance attestations. Publish tag `v0.6.1` as a GitHub prerelease if you want the beta channel. Marketplace review follows the upload.
 
 ## Marketplace artwork
 

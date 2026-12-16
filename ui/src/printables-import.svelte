@@ -77,7 +77,8 @@
 </section>
 
 <style>
-  .printables { display:grid; gap:.55rem; background:var(--background); border:1px solid var(--border); border-radius:.55rem; padding:.75rem; }
+  .printables > * { min-inline-size:0; overflow-wrap:anywhere; }
+  .printables { min-inline-size:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:.55rem; background:var(--background); border:1px solid var(--border); border-radius:.55rem; padding:.75rem; }
   h3, p { margin:0; }
   h3 { font-weight:650; }
   p { color:var(--muted-foreground); font-size:.875rem; }
