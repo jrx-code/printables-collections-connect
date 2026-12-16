@@ -29,3 +29,5 @@ done
 )
 mv "$staging/archive.tar.gz" "$archive"
 sha256sum "$archive" > "$archive.sha256"
+
+cp marketplace/cover.jpg "$(dirname "$archive")/cover.jpg"

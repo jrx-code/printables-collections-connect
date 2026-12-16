@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Supply dedicated Marketplace cover art with this release.
+
 ## 0.5.1
 
 - Keep the downloaded model and PrusaSlicer's working files in the module data directory instead of the system temp folder.
